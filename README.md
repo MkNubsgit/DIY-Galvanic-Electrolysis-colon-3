@@ -1,1 +1,59 @@
-# DIY-Galvanic-Electrolysis-colon-3
+# DIY Galvanic Electrolysis :3
+
+A battery-powered galvanic hair electrolysis machine for personal use, built on a breadboard first and then on a BusBoard SB830 solderable board in a 3D-printed case.
+
+It is based on sophie's open hardware design ([hair-electrolysis-machine-hardware](https://gitlab.scd31.com/sophie/hair-electrolysis-machine-hardware) and the [scd31.com write-up](https://www.scd31.com/posts/diy-hair-electrolysis-machine)), reworked for a Raspberry Pi Pico H and parts on hand.
+
+> **Status: simulated, not yet built.** The circuit and firmware have been checked in SPICE and in an RP2040 emulator, but no board has been built or bench tested yet. This is not a medical device.
+
+## Current revision
+
+| | |
+|---|---|
+| Hardware | Rev B |
+| Firmware | B3 (`firmware/main.py`, MicroPython) |
+| Values changed for parts on hand | R5 2 kΩ, R8 33 kΩ, R9 15 kΩ, C6 47 nF (473) |
+| Probe | Jack J2 PROBE −, 3.5 mm, tip only, to j50 |
+| Return | Jack J3 RETURN +, 3.5 mm, tip, ring and sleeve joined, to j60. Takes the Verseo gel pad lead |
+| Pedal | Adafruit 423, through the printed grommet in the back wall |
+| Bench test | Test plug: two 3.5 mm plugs joined by 2 kΩ + 2 kΩ + 680 Ω (about 4.68 kΩ) |
+
+The eight resistors R5, R6, R7, R8, R9, R12, R14 and R15 must be 1%, or hand-picked to within 1%.
+
+## Folders
+
+- `firmware/`: `main.py`, firmware B3 for the Pico H.
+- `case/`: `case.scad` (OpenSCAD source) and STLs for the base, lid, screen plate and knob.
+- `pen/`: `needle-pen.scad` and STLs for the printed needle pen.
+- `docs/`
+  - `build-guide.html`: the full build guide (schematic, breadboard layout, parts and prices, bench tests, pen and case). Open it in a browser.
+  - `wiring-set-rev-B.pdf`: six printable sheets. The same sheets are in `docs/sheets/` as images: schematic, breadboard, parts and jumpers, soldered-board wiring, solder side, bench test plug.
+  - `renders/`: the assembled unit, the controls, the back wall, the inside and the cable exits.
+  - `device-screens.png`: the screens, captured from the emulator.
+- `bom/digikey-order.csv`: the DigiKey order as placed.
+
+## Build order
+
+1. Build the bench test plug (sheet 6) and check it reads 4.6 to 4.75 kΩ tip to tip.
+2. Build the circuit on the breadboard (sheets 2 and 3). Check Q1 with a meter before power.
+3. Power it from a bench supply at 4.5 V with a 200 mA limit, load firmware B3, and run the bench tests from the build guide with the test plug.
+4. Move it to the SB830 (sheets 4 and 5, same holes) and fit it in the case.
+5. Run the bench test again before every session.
+
+## Safety
+
+- The needle is always **negative** and the return is always **positive**. Reversed, the follicle becomes acidic and can scar.
+- Never touch skin until every bench test passes. The firmware refuses to treat until one has.
+- Treatment is locked while USB is connected.
+- Battery: 3×AA alkaline or NiMH. Never more than 5.5 V on VSYS, so no 4×AA alkalines.
+- Keep the return pad on clean, unbroken skin on the same side as the area being treated, and off the neck and chest.
+- Use sterile, single-use needles.
+
+## Not done yet
+
+- **Case:** the PROBE and RETURN exits are still printed collars. They need holes for the 3.5 mm jacks, which needs the jack's thread size.
+- **Pen:** the wire hole is sized for 2 mm wire. It needs widening for the 3.5 mm cable, which needs the cable's outside diameter.
+
+## License and credit
+
+This repository is under the MIT License (see `LICENSE`). The circuit is derived from sophie's design, which is published under the CERN Open Hardware Licence Version 2 - Permissive. Keep that credit and her license notice with any copy of the hardware design.

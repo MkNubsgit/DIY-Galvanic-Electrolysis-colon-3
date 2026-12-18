@@ -1,0 +1,14 @@
+Quantity,DigiKey Part Number,Manufacturer Part Number,Customer Reference
+1,2648-SC0917-ND,SC0917,Raspberry Pi Pico H
+1,1528-1085-ND,1085,ADS1115 ADC breakout
+1,1528-1010-ND,935,MCP4725 DAC breakout
+1,1528-423-ND,423,Foot switch
+1,PEC11R-4220F-S0024-ND,PEC11R-4220F-S0024,Rotary encoder with push switch
+1,MCP6002-I/P-ND,MCP6002-I/P,Op-amp U1
+2,ZVNL110A-ND,ZVNL110A,MOSFET Q1 plus spare
+10,641-1466-1-ND,1N5819-G,Schottky D1-D6 plus spares
+10,P5177-ND,ECA-1HM4R7,4.7uF 50V C1-C5 plus spares
+1,BC1072CT-ND,K102K15X7RF5TL2,1nF C7
+1,445-2525-1-ND,PS1240P02BT,Piezo
+1,4526-SB830-ND,SB830,Solderable board
+3,A1680-ND,66504-9,DE-9 crimp pins
