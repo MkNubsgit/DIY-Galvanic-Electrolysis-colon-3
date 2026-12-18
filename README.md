@@ -56,4 +56,10 @@ The eight resistors R5, R6, R7, R8, R9, R12, R14 and R15 must be 1%, or hand-pic
 
 ## License and credit
 
-This repository is under the MIT License (see `LICENSE`). The circuit is derived from sophie's design, which is published under the CERN Open Hardware Licence Version 2 - Permissive. Keep that credit and her license notice with any copy of the hardware design.
+This project is derived from sophie's [hair-electrolysis-machine-hardware](https://gitlab.scd31.com/sophie/hair-electrolysis-machine-hardware), which is under the CERN Open Hardware Licence Version 2 - Permissive.
+
+- `LICENSE`: this repository is under the MIT License.
+- `LICENSE-CERN-OHL-P-2.0.txt`: the licence of the original design. Its section 3.4 allows the modified design to be passed on under MIT, as long as the notices are kept and this licence goes with it.
+- `NOTICE.md`: credit for the original design and a dated list of what was changed.
+
+Keep all three files with any copy of this project.
