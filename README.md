@@ -16,6 +16,17 @@ It is based on sophie's open hardware design ([hair-electrolysis-machine-hardwar
 
 More views are in `docs/renders/`. These are renders of the case and pen models. The board parts, pedal and return pad are simple stand-ins. The renders still show the probe and return as leads through printed collars; the 3.5 mm jacks J2 and J3 aren't in the case model yet.
 
+## Screens
+
+Every screen of firmware B3, captured by running it in an RP2040 emulator.
+
+| | |
+|---|---|
+| ![Menu screens](docs/ui/ui-1-menu.png) | ![Treatment screens](docs/ui/ui-2-treatment.png) |
+| **Menu** | **Treatment** |
+| ![Bench test screens](docs/ui/ui-3-bench-test.png) | ![Lock and fault screens](docs/ui/ui-4-locks-and-faults.png) |
+| **Bench test** | **Locks and faults** |
+
 ## Schematics and wiring
 
 | | |
@@ -52,7 +63,7 @@ The eight resistors R5, R6, R7, R8, R9, R12, R14 and R15 must be 1%, or hand-pic
   - `build-guide.html`: the full build guide (schematic, breadboard layout, parts and prices, bench tests, pen and case). Open it in a browser.
   - `wiring-set-rev-B.pdf`: six printable sheets. The same sheets are in `docs/sheets/` as images: schematic, breadboard, parts and jumpers, soldered-board wiring, solder side, bench test plug.
   - `renders/`: the assembled unit, the controls, the back wall, the inside and the cable exits.
-  - `device-screens.png`: the screens, captured from the emulator.
+  - `ui/`: every screen of the firmware, captured from the emulator. Four captioned sheets, plus each screen on its own in `ui/screens/`.
 - `bom/digikey-order.csv`: the DigiKey order as placed.
 
 ## Build order
