@@ -1,15 +1,15 @@
 // Pen body for F-shank electrolysis needles, gripped by a TE 66504-9 D-sub socket contact.
-// Print two "half", one "cap". Print "coupon" first: it is just the nose, to check the fit.
+// Print 2x "half", 1x "cap". "coupon" is the nose only, for a fit test.
 // Halves print flat face down. The cap prints closed end down. No supports.
 part = "plate";      // half, cap, coupon, plate
 
-// ---- change these if the coupon does not fit ----
+// ---- fit (adjust if the coupon does not fit) ----
 shank_hole  = 1.7;   // F shank is 1.25 mm
 pocket_d    = 2.95;  // contact is 2.67 mm across at its widest
 pocket_len  = 14.6;  // contact is 14.1 mm long
-wire_hole   = 2.2;   // a little over the outside of your wire's insulation
+wire_hole   = 2.2;   // wire insulation OD + ~0.2
 dowel_hole  = 1.95;  // for 1.75 mm filament
-cap_gap     = 0.2;   // looser cap = bigger number
+cap_gap     = 0.2;   // cap clearance
 
 // ---- shape ----
 nose_len = 5;        // plastic in front of the contact

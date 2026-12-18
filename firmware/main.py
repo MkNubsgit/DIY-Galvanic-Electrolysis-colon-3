@@ -1,10 +1,10 @@
-# Galvanic electrolysis controller for the breadboard build, hardware rev B.
-# Raspberry Pi Pico H (RP2040), MicroPython 1.22 or newer. Save to the Pico as main.py.
+# Galvanic electrolysis controller, hardware rev B.
+# Raspberry Pi Pico H (RP2040), MicroPython 1.22+. Save to the Pico as main.py.
 #
-# Rev B wiring is required: GP20 supplies the booster, the pedal breaks the
-# output line, and the ADC watches both sides of R5.
+# Requires rev B wiring: GP20 supplies the booster, the pedal is in series with
+# the output, and the ADC reads both sides of R5.
 #
-# Hold the knob down while powering up to reach the Python prompt with outputs off.
+# Knob held at power-up: Python prompt, outputs off.
 
 from machine import Pin, I2C, PWM, ADC, WDT, mem32, reset_cause, WDT_RESET
 import framebuf
@@ -14,25 +14,25 @@ import os
 import rp2
 import time
 
-VERSION = "B3"
+VERSION = "B4"
 
-# ---- Board values. Change these only if you fitted different parts. ----
+# ---- Board values ----
 R5_K = 2.0          # kOhm, in series with the output
 R12_K = 1.0         # kOhm, current sense. 1 V = 1 mA
 DAC_DIV = 3.2       # (R8 + R9) / R9 = (33k + 15k) / 15k
 MON_DIV = 5.7       # (470k + 100k) / 100k
-MON_LOAD = 1.025    # makes up for the ADC's own load on those dividers
+MON_LOAD = 1.025    # corrects for ADC input load on the dividers
 V33 = 3.3
-ENC_STEPS = 4       # encoder transitions per click. Use 2 if it skips every other click
+ENC_STEPS = 4       # encoder transitions per detent (2 if it skips detents)
 
-# ---- Hard limits. The menus cannot go past these. ----
+# ---- Hard limits (menus are clamped to these) ----
 I_MAX = 1.00        # mA, highest setting
 I_TRIP = 1.15       # mA, instant fault
-LU_MAX = 60         # units of lye per shot
+LU_MAX = 60         # LU (units of lye) per shot
 T_MAX = 60.0        # seconds per shot
 LEAK_MAX = 0.03     # mA allowed while the current is set to zero
-HV_MIN = 12.0       # V needed from the booster before starting
-STALL_US = 60000    # longest allowed gap between current readings
+HV_MIN = 12.0       # V, minimum booster output to start a shot
+STALL_US = 60000    # us, maximum gap between current readings
 WDT_MS = 800
 
 DEFAULTS = {"lu": 10, "ma": 0.30, "ramp": 0.5, "bench": ""}
@@ -47,8 +47,8 @@ class Fault(Exception):
 # Hardware
 # ======================================================================
 
-# Each FIFO word runs the booster for 10 cycles (10 ms). If the main loop
-# stops feeding it, the booster stops by itself with all four pins low.
+# Each FIFO word runs the booster for 10 cycles (10 ms). With the FIFO empty
+# the booster stops with all four pins low.
 @rp2.asm_pio(set_init=(rp2.PIO.OUT_LOW,) * 4)
 def _pump_prog():
     wrap_target()
@@ -66,12 +66,12 @@ class Pump:
     def __init__(self):
         for n in (16, 17, 18, 19, 20):
             Pin(n, Pin.OUT, value=0)
-            # Pad control register: full 12 mA drive strength, so the booster sags less.
-            # 0x4001C004 is GPIO0 on the RP2040. The RP2350 (Pico 2) differs.
+            # Pad control: 12 mA drive strength. 0x4001C004 is GPIO0 on the RP2040
+            # (different on the RP2350 / Pico 2).
             r = 0x4001C004 + 4 * n
             mem32[r] = mem32[r] | 0x30
-        # GP20 supplies the booster. With it low, nothing can reach the output
-        # even if Q1 has failed and the pedal is held. Reset also forces it low.
+        # GP20 supplies the booster. Low: no output, even with Q1 failed and the
+        # pedal held. Low after reset.
         self.supply = Pin(20, Pin.OUT, value=0)
         self.on = False
         self.sm = rp2.StateMachine(0, _pump_prog, freq=64000, set_base=Pin(16))
@@ -101,7 +101,7 @@ class Dac:
     def __init__(self, i2c):
         self.i2c = i2c
         self.off()
-        # These chips ship set to half output. Make power-up mean "off" for good.
+        # EEPROM power-on state: power-down (1k to ground), code 0. Factory default is half scale.
         d = i2c.readfrom(self.ADDR, 5)
         if (d[3] & 0x6F) != 0x20 or d[4] != 0:
             i2c.writeto(self.ADDR, b"\x62\x00\x00")
@@ -124,8 +124,8 @@ class Adc:
     ADDR = 0x48
     SENSE = (0xC5, 2.048)   # A0 to ground
     HV = (0xE3, 4.096)      # A2 to ground
-    # A2 minus A3, the drop across R5 (divided). Keep the 4.096 V range: on lower
-    # ranges the ADC loads the 470k dividers and reads several percent low.
+    # A2 - A3: drop across R5 (divided). 4.096 V range: lower ranges load the
+    # 470k dividers and read several percent low.
     DROP = (0xB3, 4.096)
 
     def __init__(self, i2c):
@@ -177,7 +177,7 @@ class Oled:
             self.fb.text(t, 0, i * 8, 0 if i == sel else 1)
 
     def push_page(self):
-        # One eighth of the screen per call, so a redraw never delays a reading.
+        # One of 8 pages per call, so a redraw never delays a reading.
         if not self.ok:
             return
         p = self.page
@@ -256,11 +256,11 @@ class Knob:
 
 
 # ======================================================================
-# What current to ask for
+# Current profiles
 # ======================================================================
 
 class TreatProfile:
-    """Ramp up, hold, then ramp down so the total lands on the target dose."""
+    """Ramp up, hold, ramp down; total equals the target dose."""
 
     def __init__(self, lu, ma, ramp):
         self.target = min(lu, LU_MAX)
@@ -333,7 +333,7 @@ class BenchProfile:
 
 
 # ======================================================================
-# Shot controller. Every reading passes through here.
+# Shot controller (all readings pass through here)
 # ======================================================================
 
 RELEASE, READY, CHECK, CHARGE, RUN, FAULT = range(6)
@@ -366,7 +366,7 @@ class Shot:
         return self.state in (CHECK, CHARGE, RUN)
 
     def safe(self):
-        # The booster goes first because stopping it does not need the I2C bus.
+        # Booster first: stopping it does not need I2C.
         self.pump.stop()
         self.set = self.prev_set = 0.0
         self.dac.off()
@@ -389,7 +389,7 @@ class Shot:
         st = self.state
 
         if st == RELEASE or st == READY:
-            # Between shots the current must really be zero, not just asked to be.
+            # Between shots: measured current must be zero.
             leak = down and (self.lo > 0.05 or (self.profile and self.hi > 0.10))
             self.idle_leak = self.idle_leak + 1 if leak else 0
             if self.idle_leak >= 8:
@@ -433,8 +433,7 @@ class Shot:
             self.n += 1
             if self.n > 2:
                 self.acc_leak += self.lo
-                # Take out the few microamps U1 really passes at zero, so that only
-                # divider mismatch is left to calibrate away.
+                # Subtract U1's leakage at zero so the offset covers divider mismatch only.
                 real = self.lo * R5_K / (MON_DIV * MON_LOAD)
                 self.acc_off += (drop - real) / mon
             if self.n == 8:
@@ -486,7 +485,7 @@ class Shot:
         self.over = self.over + 1 if max(lo, hi - 0.03) > top * 1.08 + 0.05 else 0
         if self.over >= 2:
             raise Fault("OVERCURRENT")
-        # The current into the skin must match the current coming back.
+        # Current out (sense) must match current back (return).
         self.diff = self.diff + 1 if abs(hi - lo) > 0.05 + 0.08 * top else 0
         if self.diff >= 3:
             raise Fault("CURRENT MISMATCH")
@@ -644,6 +643,11 @@ class App:
         n = self.knob.turned()
         c = self.cursor
         s = self.s
+        # Clear a lock message once its cause has gone; any knob action clears the message.
+        if self.lock and self.msg == self.lock and self.why_locked() != self.lock:
+            self.msg = self.lock = ""
+        if pushed or n:
+            self.msg = ""
         if pushed:
             if c == 3:
                 self.bench = not self.bench
@@ -681,7 +685,7 @@ class App:
                 "%sCurr %.2f mA" % (e if self.cursor == 1 else " ", s["ma"]),
                 "%sRamp   %.1f s" % (e if self.cursor == 2 else " ", s["ramp"]),
                 " Bench test",
-                "%d shots %.0f LU" % (self.shots, self.total),
+                "%d shot%s %.0f LU" % (self.shots, "" if self.shots == 1 else "s", self.total),
                 self.msg)
         self.oled.lines(rows, 2 + self.cursor)
 
@@ -741,7 +745,7 @@ class App:
             except KeyboardInterrupt:
                 self.make_safe()
                 raise
-            except Exception as e:           # a bug must still end with outputs off
+            except Exception as e:           # outputs off on any exception
                 self.pump.kill()
                 self.fault = "BUG " + type(e).__name__
         self.fault_loop(wdt)
