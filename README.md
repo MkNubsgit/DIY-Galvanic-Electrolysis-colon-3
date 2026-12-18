@@ -6,6 +6,29 @@ It is based on sophie's open hardware design ([hair-electrolysis-machine-hardwar
 
 > **Status: simulated, not yet built.** The circuit and firmware have been checked in SPICE and in an RP2040 emulator, but no board has been built or bench tested yet. This is not a medical device.
 
+## Pictures
+
+![Assembled unit with the foot pedal, return pad and needle pen](docs/renders/render-1-assembled.png)
+
+| From above | Lid open | Lid off |
+|---|---|---|
+| ![Top view of the closed unit](docs/renders/render-6-top-angle.png) | ![Lid opened back, showing the board, battery holder and the screen, knob and buzzer on the lid](docs/renders/render-7-lid-open-from-above.png) | ![Board and battery holder from directly above, lid removed](docs/renders/render-8-internals-lid-off.png) |
+
+More views are in `docs/renders/`. These are renders of the case and pen models. The board parts, pedal and return pad are simple stand-ins. The renders still show the probe and return as leads through printed collars; the 3.5 mm jacks J2 and J3 aren't in the case model yet.
+
+## Schematics and wiring
+
+| | |
+|---|---|
+| ![Schematic](docs/sheets/wiring-1-schematic.png) | ![Breadboard layout, top view](docs/sheets/wiring-2-breadboard.png) |
+| **Schematic** | **Breadboard, top view** |
+| ![Solderable board with its off-board wires](docs/sheets/wiring-4-soldered-board-wiring.png) | ![Solder side, mirrored](docs/sheets/wiring-5-solder-side.png) |
+| **SB830 board and off-board wires** | **Solder side, mirrored** |
+| ![Parts and jumpers](docs/sheets/wiring-3-parts-and-jumpers.png) | ![Bench test plug](docs/sheets/wiring-6-bench-test-plug.png) |
+| **Parts and jumpers** | **Bench test plug** |
+
+All six sheets are also in one printable PDF: `docs/wiring-set-rev-B.pdf`.
+
 ## Current revision
 
 | | |
