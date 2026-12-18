@@ -18,7 +18,7 @@ More views are in `docs/renders/`. These are renders of the case and pen models.
 
 ## Screens
 
-Every screen of firmware B3, captured by running it in an RP2040 emulator.
+Every screen of firmware B4, captured by running it in an RP2040 emulator.
 
 | | |
 |---|---|
@@ -45,7 +45,7 @@ All six sheets are also in one printable PDF: `docs/wiring-set-rev-B.pdf`.
 | | |
 |---|---|
 | Hardware | Rev B |
-| Firmware | B3 (`firmware/main.py`, MicroPython) |
+| Firmware | B4 (`firmware/main.py`, MicroPython) |
 | Values changed for parts on hand | R5 2 kΩ, R8 33 kΩ, R9 15 kΩ, C6 47 nF (473) |
 | Probe | Jack J2 PROBE −, 3.5 mm, tip only, to j50 |
 | Return | Jack J3 RETURN +, 3.5 mm, tip, ring and sleeve joined, to j60. Takes the Verseo gel pad lead |
@@ -56,7 +56,7 @@ The eight resistors R5, R6, R7, R8, R9, R12, R14 and R15 must be 1%, or hand-pic
 
 ## Folders
 
-- `firmware/`: `main.py`, firmware B3 for the Pico H.
+- `firmware/`: `main.py`, firmware B4 for the Pico H.
 - `case/`: `case.scad` (OpenSCAD source) and STLs for the base, lid, screen plate and knob.
 - `pen/`: `needle-pen.scad` and STLs for the printed needle pen.
 - `docs/`
@@ -70,7 +70,7 @@ The eight resistors R5, R6, R7, R8, R9, R12, R14 and R15 must be 1%, or hand-pic
 
 1. Build the bench test plug (sheet 6) and check it reads 4.6 to 4.75 kΩ tip to tip.
 2. Build the circuit on the breadboard (sheets 2 and 3). Check Q1 with a meter before power.
-3. Power it from a bench supply at 4.5 V with a 200 mA limit, load firmware B3, and run the bench tests from the build guide with the test plug.
+3. Power it from a bench supply at 4.5 V with a 200 mA limit, load firmware B4, and run the bench tests from the build guide with the test plug.
 4. Move it to the SB830 (sheets 4 and 5, same holes) and fit it in the case.
 5. Run the bench test again before every session.
 

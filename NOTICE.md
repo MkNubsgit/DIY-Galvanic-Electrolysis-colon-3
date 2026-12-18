@@ -10,7 +10,7 @@ That design is licensed under the **CERN Open Hardware Licence Version 2 - Permi
 
 ## Modification notice
 
-Modified by Misha Evans, 17 to 18 December 2026 (hardware revision B, firmware B3):
+Modified by Misha Evans, 17 to 18 December 2026 (hardware revision B, firmware B4):
 
 - Laid out as a breadboard build, then moved hole for hole to a BusBoard SB830 solderable board, around a Raspberry Pi Pico H with an ADS1115 ADC and an MCP4725 DAC on breakout boards.
 - Component values changed to parts on hand: R5 2 kΩ, R8 33 kΩ, R9 15 kΩ, C6 47 nF.

@@ -14,7 +14,7 @@ import os
 import rp2
 import time
 
-VERSION = "B3"
+VERSION = "B4"
 
 # ---- Board values. Change these only if you fitted different parts. ----
 R5_K = 2.0          # kOhm, in series with the output
@@ -644,6 +644,11 @@ class App:
         n = self.knob.turned()
         c = self.cursor
         s = self.s
+        # A lock message goes once its reason has gone, and any knob action clears the last message.
+        if self.lock and self.msg == self.lock and self.why_locked() != self.lock:
+            self.msg = self.lock = ""
+        if pushed or n:
+            self.msg = ""
         if pushed:
             if c == 3:
                 self.bench = not self.bench
@@ -681,7 +686,7 @@ class App:
                 "%sCurr %.2f mA" % (e if self.cursor == 1 else " ", s["ma"]),
                 "%sRamp   %.1f s" % (e if self.cursor == 2 else " ", s["ramp"]),
                 " Bench test",
-                "%d shots %.0f LU" % (self.shots, self.total),
+                "%d shot%s %.0f LU" % (self.shots, "" if self.shots == 1 else "s", self.total),
                 self.msg)
         self.oled.lines(rows, 2 + self.cursor)
 

@@ -107,7 +107,7 @@ figure{margin:0}figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-wi
 <p>The problem isn't its voltage range. A bench supply is powered from the mains. Its current limit usually moves in steps of 1 to 10 mA, and its output capacitor can dump charge before the limit reacts. Skin resistance also falls during treatment, so a fixed voltage gives a rising current.</p>
 </div></section>
 <section><div class="in two"><div><h2>Firmware</h2>
-<p>One MicroPython file, <b>main.py</b>, delivered in the chat with this page. Use version B3. It says so near the top of the file. B3 is set for a 2 kΩ R5. Versions B1 and B2 expect 2.2 kΩ and will fail the bench test on this board.</p>
+<p>One MicroPython file, <b>main.py</b>, delivered in the chat with this page. Use version B4. It says so near the top of the file. B4 is set for a 2 kΩ R5; versions B1 and B2 expect 2.2 kΩ and will fail the bench test on this board. B4 is B3 with two screen fixes: a status message now clears once its reason has gone or when you use the knob, and one shot reads "1 shot". Loading new firmware asks for a fresh bench test.</p>
 <ol><li>Install MicroPython 1.22 or newer for the Raspberry Pi Pico. Use the original Pico build, not Pico 2 or Pico W.</li>
 <li>Open main.py in Thonny and save it to the Pico under that exact name.</li>
 <li>Restart. Run the bench test, which unlocks treatment.</li>
