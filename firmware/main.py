@@ -14,7 +14,7 @@ import os
 import rp2
 import time
 
-VERSION = "B4"
+VERSION = "B5"
 
 # ---- Board values ----
 R5_K = 2.0          # kOhm, in series with the output
@@ -28,7 +28,7 @@ ENC_STEPS = 4       # encoder transitions per detent (2 if it skips detents)
 # ---- Hard limits (menus are clamped to these) ----
 I_MAX = 1.00        # mA, highest setting
 I_TRIP = 1.15       # mA, instant fault
-LU_MAX = 60         # LU (units of lye) per shot
+LU_MAX = 90         # LU (units of lye) per shot
 T_MAX = 60.0        # seconds per shot
 LEAK_MAX = 0.03     # mA allowed while the current is set to zero
 HV_MIN = 12.0       # V, minimum booster output to start a shot
@@ -625,6 +625,8 @@ class App:
             self.bench = False
         else:
             self.msg = "%s %.1fLU" % (sh.result, sh.dose)
+            if len(self.msg) > 16:                      # 16 characters per line
+                self.msg = "%s %dLU" % (sh.result, round(sh.dose))
             if sh.dose > 0.5:
                 self.shots += 1
                 self.total += sh.dose

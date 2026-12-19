@@ -107,7 +107,7 @@ figure{margin:0}figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-wi
 <p>The problem isn't its voltage range. A bench supply is powered from the mains. Its current limit usually moves in steps of 1 to 10 mA, and its output capacitor can dump charge before the limit reacts. Skin resistance also falls during treatment, so a fixed voltage gives a rising current.</p>
 </div></section>
 <section><div class="in two"><div><h2>Firmware</h2>
-<p>One MicroPython file, <b>main.py</b>, delivered in the chat with this page. Use version B4. It says so near the top of the file. B4 is set for a 2 kΩ R5; versions B1 and B2 expect 2.2 kΩ and will fail the bench test on this board. B4 is B3 with two screen fixes: a status message now clears once its reason has gone or when you use the knob, and one shot reads "1 shot". Loading new firmware asks for a fresh bench test.</p>
+<p>One MicroPython file, <b>main.py</b>, delivered in the chat with this page. Use version B5. It says so near the top of the file. B5 is set for a 2 kΩ R5; versions B1 and B2 expect 2.2 kΩ and will fail the bench test on this board. B4 added two screen fixes: a status message clears once its reason has gone or when you use the knob, and one shot reads "1 shot". B5 raises the dose cap from 60 to 90 LU per shot. Loading new firmware asks for a fresh bench test.</p>
 <ol><li>Install MicroPython 1.22 or newer for the Raspberry Pi Pico. Use the original Pico build, not Pico 2 or Pico W.</li>
 <li>Open main.py in Thonny and save it to the Pico under that exact name.</li>
 <li>Restart. Run the bench test, which unlocks treatment.</li>
@@ -118,10 +118,11 @@ figure{margin:0}figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-wi
 <li>Insert the needle, then hold the pedal. It ramps up, holds, ramps down and beeps twice when the dose is reached.</li>
 <li>Let go of the pedal before you take the needle out. It will not fire again until you release and press.</li>
 <li>Letting go or pushing the knob stops it early.</li></ul></div>
-<div><h3>Settings</h3><table><thead><tr><th>Setting</th><th>Starts at</th><th>Range</th></tr></thead><tbody><tr><td>Dose</td><td>10 LU</td><td>5 to 60</td></tr><tr><td>Current</td><td>0.30 mA</td><td>0.10 to 1.00</td></tr><tr><td>Ramp</td><td>0.5 s</td><td>0.2 to 2.0</td></tr></tbody></table>
-<p style="margin-top:10px">1 mA for 1 second is 10 units of lye (LU). The textbook figures quoted in the write-up run from 10 to 15 LU for the finest hair up to 45 to 60 for the deepest. Dose comes from the measured current, so it stays right when skin resistance changes.</p>
+<div><h3>Settings</h3><table><thead><tr><th>Setting</th><th>Starts at</th><th>Range</th></tr></thead><tbody><tr><td>Dose</td><td>10 LU</td><td>5 to 90</td></tr><tr><td>Current</td><td>0.30 mA</td><td>0.10 to 1.00</td></tr><tr><td>Ramp</td><td>0.5 s</td><td>0.2 to 2.0</td></tr></tbody></table>
+<p style="margin-top:10px">1 mA for 1 second is 10 units of lye (LU). The textbook figures quoted in the write-up run from 10 to 15 LU for the finest hair up to 45 to 60 for the deepest. Other references put coarse beard, back and pubic hair at 80 to 90. A shot stops at 60 s, so doses above 60 LU need at least 0.15 mA. Dose comes from the measured current, so it stays right when skin resistance changes.</p>
 <h3>What the messages mean</h3><table><tbody>
 <tr><td><b>NO CONTACT</b></td><td>Less than half the requested current flowed for 0.3 s</td></tr>
+<tr><td><b>TIME LIMIT</b></td><td>The shot ended before the full dose: it ran 3 times its expected time, or 60 s. Usually high resistance or a low current setting. The screen shows the dose given</td></tr>
 <tr><td><b>HIGH RESISTANCE</b></td><td>The booster is at its limit. The dose is still counted correctly</td></tr>
 <tr><td><b>LEAK AT ZERO</b></td><td>Current flowed while set to zero. Suspect Q1 or the needle wire</td></tr>
 <tr><td><b>OVERCURRENT</b></td><td>More current than asked for</td></tr>

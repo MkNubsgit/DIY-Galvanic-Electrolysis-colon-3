@@ -18,7 +18,7 @@ Board parts, pedal and return pad are stand-ins. Probe and return are shown as l
 
 ## Screens
 
-Firmware B4 screens, captured in an RP2040 emulator.
+Firmware screens, captured in an RP2040 emulator (B4; unchanged in B5).
 
 | | |
 |---|---|
@@ -45,7 +45,7 @@ All six sheets: `docs/wiring-set-rev-B.pdf`.
 | | |
 |---|---|
 | Hardware | Rev B |
-| Firmware | B4 (`firmware/main.py`, MicroPython) |
+| Firmware | B5 (`firmware/main.py`, MicroPython) |
 | Values | R5 2 kΩ, R8 33 kΩ, R9 15 kΩ, C6 47 nF (473) |
 | Probe | Jack J2 PROBE −, 3.5 mm, tip only, to j50 |
 | Return | Jack J3 RETURN +, 3.5 mm, tip, ring and sleeve joined, to j60. Takes an electrode pad lead |
@@ -56,7 +56,7 @@ The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which m
 
 ## Folders
 
-- `firmware/`: `main.py`, firmware B4 for the Pico H.
+- `firmware/`: `main.py`, firmware B5 for the Pico H.
 - `case/`: `case.scad` (OpenSCAD source) and STLs for the base, lid, screen plate and knob.
 - `pen/`: `needle-pen.scad` STLs for the printed needle pen.
 - `docs/`
@@ -70,7 +70,7 @@ The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which m
 
 1. Build the bench test plug (sheet 6) and ensure it reads 4.6 to 4.75 kΩ tip to tip.
 2. Build the circuit on the breadboard (sheets 2 and 3). Check Q1 with a meter before power.
-3. Power it from a bench supply at 4.5 V with a 200 mA limit, load firmware B4, and run the bench tests from the build guide with the test plug.
+3. Power it from a bench supply at 4.5 V with a 200 mA limit, load firmware B5, and run the bench tests from the build guide with the test plug.
 4. Move it to the SB830 (sheets 4 and 5) and fit it to the case.
 
 ## Safety

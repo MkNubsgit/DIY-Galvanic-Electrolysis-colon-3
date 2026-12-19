@@ -18,6 +18,11 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Bench test plug, about 4.68 kΩ (`docs/sheets/wiring-6-bench-test-plug.png`).
 - Drawings, build guide, renders and screen captures (`docs/`).
 
+19 December 2026 (firmware B5):
+
+- Dose cap per shot raised from 60 to 90 LU.
+- Shot results longer than one screen line (16 characters) show whole LU.
+
 ## Licensing
 
 Under CERN-OHL-P-2.0 section 3.4, this modified design is distributed under the MIT License (`LICENSE`), with these notices and a copy of CERN-OHL-P-2.0.
