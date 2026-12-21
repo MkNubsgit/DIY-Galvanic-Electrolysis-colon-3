@@ -23,6 +23,13 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Dose cap per shot raised from 60 to 90 LU.
 - Shot results longer than one screen line (16 characters) show whole LU.
 
+21 December 2026 (case):
+
+- Lid 2.4 → 4.0 mm. Rim around the battery opening 2.4 → 4.4 mm. Pocket under the encoder keeps 2.4 mm under its nut.
+- Case 30 mm deeper (inside 201 × 134 mm). The board moved back 30 mm to leave room for the jack bodies.
+- Probe and return: 6.5 mm holes for the panel jacks, no collars. Exits 18 mm above the floor.
+- Battery holder 1 mm below the wall top, open-top wire slot at each end of the bay wall, 62.5 × 41.5 mm push-out hole through the floor.
+
 ## Licensing
 
 Under CERN-OHL-P-2.0 section 3.4, this modified design is distributed under the MIT License (`LICENSE`), with these notices and a copy of CERN-OHL-P-2.0.

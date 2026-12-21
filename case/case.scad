@@ -13,22 +13,28 @@ usb_z    = 11.5;             // USB socket height above the floor
 screw_pilot = 2.5;           // M3 / #4 self-tapping
 
 // ---- layout (origin: inside corner at the USB end) ----
-t = 2.4; fl = 2.4; lt = 2.4;     // wall, floor, lid
+t = 2.4; fl = 2.4; lt = 4.0;     // wall, floor, lid
 H  = 30;                         // inside height
-Lx = 201; Ly = 104;              // inside length and width
-bx0 = 8; by0 = 0.6;              // board pocket corner
+jack_strip = 30;                 // clear strip inside the exit wall for the jack bodies
+Lx = 201; Ly = 104 + jack_strip; // inside length and width
+bx0 = 8; by0 = jack_strip + 0.6; // board pocket corner
 bl = board[0] + 0.6; bw = board[1] + 0.6;
 bz = 5;                          // board height above floor (solder joint clearance)
 bay = [holder[0] + 2, holder[1] + 2];
-bay_floor = H + lt - 0.4 - holder[2];   // holder top ends 0.4 mm below the lid top
-bay_y0 = Ly - bay[1];
-O = [105, 79]; E = [150, 79]; P = [178, 79];   // screen, knob, buzzer
-exits = [[128, 6.5, "PEDAL"], [154, 3.6, "PROBE -"], [182, 3.6, "RETURN +"]];   // [x, bore, label]
+bay_in = 2;                      // bay set in from the left and back walls (lid rim 4.4 mm)
+bay_floor = H - 1 - holder[2];   // holder top 1 mm below the wall top, so its wires pass under the lid
+bay_rim = 4;                     // ledge the holder rests on; open below for pushing it out
+bay_x0 = bay_in; bay_x1 = bay_in + bay[0];
+bay_y0 = Ly - bay_in - bay[1];
+wire_slot = 12;                  // battery wire slot at each end of the bay's right wall
+O = [105, 79 + jack_strip]; E = [150, 79 + jack_strip]; P = [178, 79 + jack_strip];   // screen, knob, buzzer
+enc_mount = 2.4;                 // lid thickness under the encoder nut
+exits = [[128, 6.5, "PEDAL", true], [154, 6.5, "PROBE -", false], [182, 6.5, "RETURN +", false]];   // [x, bore, label, grommet]
 flare = 3;         // grommet flare radius, through the outer collar
 collar_wall = 1.6; // collar wall at the widest part of the flare
-exit_z = 22;
-bosses = [[3.4, 3.4], [Lx - 3.4, 3.4], [Lx - 3.4, 52], [Lx - 3.4, Ly - 3.4],
-          [bay[0] + 2 + 3.4, Ly - 3.4], [3.4, bay_y0 - 2 - 3.4]];
+exit_z = 18;
+bosses = [[3.4, 3.4], [Lx - 3.4, 3.4], [Lx - 3.4, Ly / 2], [Lx - 3.4, Ly - 3.4],
+          [bay_x1 + 2 + 3.4, bay_y0 + bay[1] / 2], [3.4, bay_y0 - 2 - 3.4]];
 $fn = 48;
 
 module rcube(s, r = 1.2) {   // box with rounded vertical edges
@@ -43,28 +49,35 @@ module base() {
                 translate([-t, -t, -fl]) rcube([Lx + 2 * t, Ly + 2 * t, H + fl], 3);
                 cube([Lx, Ly, H + 1]);
             }
-            // battery bay: two walls, raised floor
-            translate([bay[0], bay_y0 - 2, 0]) cube([2, bay[1] + 2, H]);
-            translate([0, bay_y0 - 2, 0]) cube([bay[0] + 2, 2, H]);
-            translate([0, bay_y0, 0]) cube([bay[0], bay[1], bay_floor]);
+            // battery bay: walls and a rim the holder rests on
+            difference() {
+                translate([0, bay_y0 - 2, 0]) cube([bay_x1 + 2, Ly - bay_y0 + 2, H]);
+                translate([bay_x0, bay_y0, bay_floor]) cube([bay[0], bay[1], H]);
+            }
             // screw bosses
             for (b = bosses) translate([b[0], b[1], 0]) cylinder(d = 7, h = H);
             // board corner pads and guides
             for (x = [bx0, bx0 + bl - 5], y = [by0, by0 + bw - 5]) translate([x, y, 0]) cube([5, 5, bz]);
-            for (x = [bx0 - 1.6, bx0 + bl - 6]) translate([x, by0 + bw, 0]) cube([7.6, 1.6, bz + 3]);
+            for (x = [bx0 - 1.6, bx0 + bl - 6], y = [by0 - 1.6, by0 + bw]) translate([x, y, 0]) cube([7.6, 1.6, bz + 3]);
             for (x = [bx0 - 1.6, bx0 + bl], y = [by0, by0 + bw - 6]) translate([x, y, 0]) cube([1.6, 6, bz + 3]);
-            // cable tie anchors beside each exit
-            for (e = exits) translate([e[0] - 14, 0, exit_z - 7]) anchor();
-            // grommet collars, 45° underside (no supports)
-            for (e = exits) translate([e[0], 0, exit_z]) collar(e[1] / 2 + flare + collar_wall);
+            // pedal cable: tie anchor and grommet collar, 45° underside (no supports)
+            for (e = exits) if (e[3]) {
+                translate([e[0] - 14, 0, exit_z - 7]) anchor();
+                translate([e[0], 0, exit_z]) collar(e[1] / 2 + flare + collar_wall);
+            }
         }
         // USB opening at the Pico end
         translate([-t - 1, by0 + bw / 2 - 7, usb_z - 5.5]) cube([t + 2, 14, 11]);
-        // grommet bores: straight through the wall, flared through the collar
-        for (e = exits) translate([e[0], 0, exit_z]) bore(e[1] / 2);
-        // battery wires: a slot in each bay wall
-        translate([bay[0] - 1, bay_y0 + bay[1] / 2 - 3, bay_floor]) cube([4, 6, H]);
-        translate([bay[0] - 14, bay_y0 - 3, bay_floor]) cube([6, 4, H]);
+        // pedal: bore flared through the collar. Jacks: plain holes for the panel nut
+        for (e = exits) translate([e[0], 0, exit_z])
+            if (e[3]) bore(e[1] / 2);
+            else rotate([90, 0, 0]) translate([0, 0, -1]) cylinder(d = e[1], h = t + 2);
+        // push-out opening under the holder, through the floor
+        translate([bay_x0 + bay_rim, bay_y0 + bay_rim, -fl - 1])
+            rcube([bay[0] - 2 * bay_rim, bay[1] - 2 * bay_rim, bay_floor + fl + 2], 3);
+        // battery wires: open-top slot at each end of the bay's right wall
+        for (y = [bay_y0, bay_y0 + bay[1] - wire_slot])
+            translate([bay_x1 - 1, y, bay_floor + 3]) cube([4, wire_slot, H]);
         // screw pilots
         for (b = bosses) translate([b[0], b[1], H - 14]) cylinder(d = screw_pilot, h = 15);
     }
@@ -102,7 +115,8 @@ module lid() {
             difference() {
                 translate([0.3, 0.3, H - 4]) cube([Lx - 0.6, Ly - 0.6, 4]);
                 translate([1.5, 1.5, H - 5]) cube([Lx - 3, Ly - 3, 6]);
-                translate([-1, bay_y0 - 2.6, H - 5]) cube([bay[0] + 3.6, bay[1] + 4, 6]);
+                translate([-1, bay_y0 - 2.6, H - 5]) cube([bay_x1 + 3.6, Ly - bay_y0 + 4, 6]);
+                for (e = exits) if (!e[3]) translate([e[0] - 9, -1, H - 5]) cube([18, 4, 6]);
                 for (b = bosses) translate([b[0], b[1], H - 5]) cylinder(d = 8, h = 6);
                 translate([-1, by0 + bw / 2 - 8, H - 5]) cube([4, 16, 6]);
             }
@@ -113,12 +127,14 @@ module lid() {
             translate([P[0], P[1], H - 4]) difference() { cylinder(d = 15.4, h = 4); translate([0, 0, -1]) cylinder(d = 12.8, h = 6); }
         }
         // holder opening
-        translate([0, bay_y0, H - 1]) cube([bay[0], bay[1], lt + 2]);
-        // screw holes, recessed heads
+        translate([bay_x0, bay_y0, H - 1]) cube([bay[0], bay[1], lt + 2]);
+        // screw holes, heads recessed to leave 1.2 mm under them
         for (b = bosses) translate([b[0], b[1], H - 1]) {
             cylinder(d = 3.5, h = lt + 2);
-            translate([0, 0, lt + 1 - 1.2]) cylinder(d = 6.6, h = 2);
+            translate([0, 0, 1 + 1.2]) cylinder(d = 6.6, h = lt);
         }
+        // encoder pocket underneath: the nut still sees enc_mount of lid
+        translate([E[0] - 8, E[1] - 8, H - 1]) cube([16, 16, 1 + lt - enc_mount]);
         // screen plate opening, knob shaft, buzzer holes
         translate([O[0] - 15.3, O[1] - 15.3, H - 1]) cube([30.6, 30.6, lt + 2]);
         translate([E[0], E[1], H - 1]) cylinder(d = 7.4, h = lt + 2);

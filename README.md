@@ -14,7 +14,7 @@ It is based on sophie's open hardware design ([hair-electrolysis-machine-hardwar
 |---|---|---|
 | ![Top view, closed](docs/renders/render-6-top-angle.png) | ![Lid open: board, battery holder, screen, knob and buzzer](docs/renders/render-7-lid-open-from-above.png) | ![Board and battery holder from above, lid removed](docs/renders/render-8-internals-lid-off.png) |
 
-Board parts, pedal and return pad are stand-ins. Probe and return are shown as leads through the printed collars (jack holes TBD).
+Board parts, pedal and return pad are stand-ins.
 
 ## Screens
 
@@ -50,6 +50,7 @@ All six sheets: `docs/wiring-set-rev-B.pdf`.
 | Probe | Jack J2 PROBE −, 3.5 mm, tip only, to j50 |
 | Return | Jack J3 RETURN +, 3.5 mm, tip, ring and sleeve joined, to j60. Takes an electrode pad lead |
 | Pedal | Adafruit 423, through the printed grommet in the back wall |
+| Case | 206 × 139 × 36 mm. 4 mm lid. Probe and return jacks in 6.5 mm holes. Battery holder pushes out through the floor |
 | Bench test | Test plug: two 3.5 mm plugs joined by 2 kΩ + 2 kΩ + 680 Ω (about 4.68 kΩ) |
 
 The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which must be 1%, or hand-picked to within 1%.
@@ -84,9 +85,8 @@ The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which m
 
 ## TBD
 
-- **Case:** the PROBE and RETURN exits are still printed collars. They need holes for the 3.5 mm jacks, which needs the jack's thread size.
 - **Pen:** the wire hole is sized for 2 mm wire. It needs widening for a 3.5 mm cable, which needs the cable's outside diameter.
-- both of these are not finished purely because I'm still waiting on digikey orders lol
+- this is not finished purely because I'm still waiting on digikey orders lol
 
 ## License and credit
 
