@@ -50,7 +50,7 @@ All six sheets: `docs/wiring-set-rev-B.pdf`.
 | Probe | Jack J2 PROBE −, 3.5 mm, tip only, to j50 |
 | Return | Jack J3 RETURN +, 3.5 mm, tip, ring and sleeve joined, to j60. Takes an electrode pad lead |
 | Pedal | Adafruit 423, through the printed grommet in the back wall |
-| Case | 206 × 139 × 36 mm. 4 mm lid. Probe and return jacks in 6.5 mm holes. Battery holder pushes out through the floor |
+| Case | 206 × 109 × 36 mm. 4 mm lid. Probe and return jacks in 6.5 mm holes in the end wall opposite the USB slot. Battery holder pushes out through the floor |
 | Bench test | Test plug: two 3.5 mm plugs joined by 2 kΩ + 2 kΩ + 680 Ω (about 4.68 kΩ) |
 
 The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which must be 1%, or hand-picked to within 1%.

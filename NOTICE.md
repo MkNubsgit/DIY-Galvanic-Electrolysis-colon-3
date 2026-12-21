@@ -26,8 +26,7 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 21 December 2026 (case):
 
 - Lid 2.4 → 4.0 mm. Rim around the battery opening 2.4 → 4.4 mm. Pocket under the encoder keeps 2.4 mm under its nut.
-- Case 30 mm deeper (inside 201 × 134 mm). The board moved back 30 mm to leave room for the jack bodies.
-- Probe and return: 6.5 mm holes for the panel jacks, no collars. Exits 18 mm above the floor.
+- Probe and return jacks on the end wall opposite the USB slot, behind the board: 6.5 mm holes, no collars, 18 mm above the floor. Buzzer moved between the screen and the knob. Outside size unchanged (206 × 109 × 36 mm), so the base and lid fit a 192 × 120 × 200 mm resin printer when tilted.
 - Battery holder 1 mm below the wall top, open-top wire slot at each end of the bay wall, 62.5 × 41.5 mm push-out hole through the floor.
 
 ## Licensing
