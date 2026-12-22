@@ -40,6 +40,7 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - ADS1115 laid out as the Adafruit STEMMA QT board: I2C row j37 (VIN) to j42 (ALRT). Its analog row hangs off the board edge; jumpers 14, 15 and 18 are soldered to its A2, A3 and A0 pads.
 - MCP4725: j49 (VIN) to j54 (VOUT), powered from the ADC's VIN and GND rows.
 - Jumper 33 added: R17 to D1, across the centre gap. Q1's flat face toward column a. Battery red to h21.
+- Jumpers renumbered 1 to 33 from the top of the board down, by the first row each touches.
 
 ## Licensing
 
