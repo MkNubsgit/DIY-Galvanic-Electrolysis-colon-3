@@ -34,6 +34,13 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Rail connections use only the rail holes of an 830 breadboard: rows 3 to 61, groups of five. OLED ground moved from rail row 32 to 31.
 - SB830 sheets show its rails with a hole beside every row; row 1 is level with the fifth rail hole.
 
+22 December 2026 (wiring):
+
+- Breadboard layout mirrored so the ADC and DAC hang off the j side, toward the middle of the case. The booster, Q1, the pedal and jack wires move to the a-e side. The Pico and U1 keep their holes.
+- ADS1115 laid out as the Adafruit STEMMA QT board: I2C row j37 (VIN) to j42 (ALRT). Its analog row hangs off the board edge; jumpers 14, 15 and 18 are soldered to its A2, A3 and A0 pads.
+- MCP4725: j49 (VIN) to j54 (VOUT), powered from the ADC's VIN and GND rows.
+- Jumper 33 added: R17 to D1, across the centre gap. Q1's flat face toward column a. Battery red to h21.
+
 ## Licensing
 
 Under CERN-OHL-P-2.0 section 3.4, this modified design is distributed under the MIT License (`LICENSE`), with these notices and a copy of CERN-OHL-P-2.0.
