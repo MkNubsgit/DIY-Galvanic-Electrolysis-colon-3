@@ -29,6 +29,11 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Probe and return jacks on the end wall opposite the USB slot, behind the board: 6.5 mm holes, no collars, 18 mm above the floor. Buzzer moved between the screen and the knob. Outside size unchanged (206 × 109 × 36 mm), so the base and lid fit a 192 × 120 × 200 mm resin printer when tilted.
 - Battery holder 1 mm below the wall top, open-top wire slot at each end of the bay wall, 62.5 × 41.5 mm push-out hole through the floor.
 
+21 December 2026 (wiring):
+
+- Rail connections use only the rail holes of an 830 breadboard: rows 3 to 61, groups of five. OLED ground moved from rail row 32 to 31.
+- SB830 sheets show its rails with a hole beside every row; row 1 is level with the fifth rail hole.
+
 ## Licensing
 
 Under CERN-OHL-P-2.0 section 3.4, this modified design is distributed under the MIT License (`LICENSE`), with these notices and a copy of CERN-OHL-P-2.0.
