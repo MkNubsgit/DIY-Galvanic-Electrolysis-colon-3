@@ -50,6 +50,15 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Rev B files (SB830 case, wiring sheets, build guide, renders, DigiKey order, firmware B5) moved to `archive/rev-B/`.
 - Compact case for rev C: 189.9 × 115.7 × 30.5 mm, 2 mm walls, board on 5 mm standoffs, screen pocket in the lid, buzzer holes over the board, 2.8 mm screw pilots, lid held by 5 M3 screws including two lugs on the back wall.
 
+28 December 2026 (rev D, firmware B9):
+
+- Rev D PCB: RP2040, flash, crystal, booster, ADC, DAC, op-amp, jacks, encoder and switch on one two-layer 128 × 56 mm board, fully assembled by JLCPCB.
+- Power from a 1S LiPo on JST-PH, with DW01A/8205A protection, a 0.5 A PTC, a TP4056 USB-C charger with a 10 kΩ B3950 pack thermistor, AO3401A load sharing and a TPS63001 3.3 V buck-boost.
+- Booster increased to six stages, driven by two 74LVC2G34 buffers. Q2/Q3 hardware current limiter. Monitor dividers 560 kΩ / 100 kΩ.
+- Firmware B9: rev D divider, limiter drop and Li-ion battery thresholds; stops a shot when USB is plugged in; low-battery power-down.
+- Rev D case: 135.2 × 65.8 × 30.6 mm, base, lid and battery door, battery bay under the board for a 9.6 × 34 × 50 mm pack.
+- `tests/sim/test_shot_logic.py` takes the firmware path and checks B8 and B9.
+
 ## Licensing
 
 Under CERN-OHL-P-2.0 section 3.4, this modified design is distributed under the MIT License (`LICENSE`), with these notices and a copy of CERN-OHL-P-2.0.

@@ -1,0 +1,14 @@
+partdown 3
+part "LiPo pack (stand-in)" {
+  material "LiPo cell" (density: 2200 kg/m3)
+  color "#3d6fb6"
+  bought
+  designation "EEMB 963450 1S LiPo, 3.7 V 1800 mAh, 9.6 x 34 x 50 mm, JST-PH 2.0 plug, with protection board"
+
+  use base = part("base.part")
+  // why: lies in the bay's front left corner, held by the door's ribs, its lead end toward the left wall
+  sketch pack_plan on xy(0.3 mm) { pack = rect(50 mm, 34 mm, center: [-7 mm, -23.6 mm + 17 mm], corner: 2 mm) }
+  pack = extrude(pack_plan, 9.6 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

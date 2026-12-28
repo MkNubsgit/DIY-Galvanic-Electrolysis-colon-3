@@ -1,0 +1,72 @@
+partdown 3
+part "PCB rev D (stand-in)" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f7d4f"
+  bought
+  designation "Rev D Li-ion board, JLCPCB assembled"
+
+  use base = part("base.part")
+  // rough: the board and its tallest parts only, to check the case fit. Positions from the KiCad layout (X = kx - 64, Y = 28 - ky)
+  let z0 = base.standoff
+  let top = z0 + 1.6 mm
+  sketch board_plan on xy(z0) { board = rect(128 mm, 56 mm) - repeat(circle(d: 3.2 mm), at: [[-60.7 mm, 24.7 mm], [60.5 mm, 24.5 mm], [-60.5 mm, -24.5 mm], [60.5 mm, -24.5 mm], [0, -24.5 mm]]) }
+  board = extrude(board_plan, 1.6 mm)
+
+  // rough: through-hole pins stick out about 2 mm under the board, over the shelf
+  sketch pins_plan on xy(z0) {
+    enc_pins = rect(16 mm, 12 mm, center: [-18 mm, 11 mm])
+    buzz_pins = rect(8 mm, 3 mm, center: [-20 mm, -7 mm])
+    sw_pins = rect(9 mm, 3 mm, center: [12 mm, 25.6 mm])
+    all_pins = enc_pins + buzz_pins + sw_pins
+  }
+  pins = extrude(pins_plan, 2 mm, down: true)
+
+  // rough: 0.96 in OLED module on its 2.5 mm header spacer, glass on top
+  sketch oled_plan on xy(top + 2.5 mm) { module = rect(27.3 mm, 27.8 mm, center: [-43.2 mm, 10.4 mm]) }
+  oled = extrude(oled_plan, 1.2 mm)
+  sketch glass_plan on oled.end { glass = rect(26.7 mm, 19.3 mm, center: [-43.2 mm, 10.6 mm]) }
+  glass = extrude(glass_plan, 1.5 mm)
+  sketch header_plan on xy(top) { hdr = rect(10.2 mm, 2.5 mm, center: [-39.2 mm, 23 mm]) }
+  header = extrude(header_plan, 2.5 mm)
+
+  // rough: EC11E encoder body and its 20 mm shaft
+  sketch enc_plan on xy(top) { body = rect(11.7 mm, 12 mm, center: [-18 mm, 11 mm]) }
+  encoder = extrude(enc_plan, 6.5 mm)
+  sketch shaft_plan on encoder.end { shaft = circle(d: 6 mm, center: [-18 mm, 11 mm]) }
+  shaft = extrude(shaft_plan, 13.5 mm)
+
+  // rough: PS1240 piezo, 12.2 mm across, 6.5 mm tall
+  sketch buzz_plan on xy(top) { buzz = circle(d: 12.2 mm, center: [-20 mm, -7 mm]) }
+  buzzer = extrude(buzz_plan, 6.5 mm)
+
+  // rough: USB-C, slide switch with actuator, pedal jack, battery connector
+  sketch usb_plan on xy(top) { usb = rect(8.9 mm, 7.3 mm, center: [-3 mm, 24.5 mm]) }
+  usb = extrude(usb_plan, 3.2 mm)
+  sketch sw_plan on xy(top) { sw = rect(8.6 mm, 4.4 mm, center: [12 mm, 25.6 mm]) }
+  switch_body = extrude(sw_plan, 3.5 mm)
+  sketch act_plan on xy(top + 1 mm) { act = rect(2 mm, 4 mm, center: [13 mm, 29.8 mm]) }
+  actuator = extrude(act_plan, 2 mm)
+  sketch jack_plan on xy(top) { jack = rect(12 mm, 6 mm, center: [56.1 mm, 16 mm]) }
+  jack = extrude(jack_plan, 5 mm)
+  sketch snout_plan on yz(62.1 mm) { snout = circle(d: 4.6 mm, center: [16 mm, top + 2.5 mm]) }
+  snout = extrude(snout_plan, 2.1 mm)
+  // rough: return (J3, left) and probe (J4, right) jacks, the same PJ-320D as the pedal jack
+  sketch side_jack_plan on xy(top) {
+    jl = rect(11.8 mm, 5.8 mm, center: [-56.3 mm, -9.5 mm])
+    jr = rect(11.8 mm, 5.8 mm, center: [56.3 mm, -8 mm])
+    both_j = jl + jr
+  }
+  side_jacks = extrude(side_jack_plan, 5 mm)
+  sketch probe_snout_plan on yz(62.1 mm) { snout = circle(d: 4.6 mm, center: [-8 mm, top + 2.5 mm]) }
+  probe_snout = extrude(probe_snout_plan, 2.1 mm)
+  sketch return_snout_plan on yz(-64.2 mm) { snout = circle(d: 4.6 mm, center: [-9.5 mm, top + 2.5 mm]) }
+  return_snout = extrude(return_snout_plan, 2.1 mm)
+  // rough: JST-PH sockets for the pack (J6) and its thermistor (J7)
+  sketch jst_plan on xy(top) { jst = rect(6 mm, 4.5 mm, center: [-49 mm, -24.6 mm]) + rect(6 mm, 4.5 mm, center: [-15 mm, -24.6 mm]) }
+  jst = extrude(jst_plan, 6 mm)
+  // rough: 4 x 4 mm buck-boost inductor L20 beside the six-stage booster
+  sketch ind_plan on xy(top) { ind = rect(4.4 mm, 4.4 mm, center: [22.5 mm, 12.25 mm]) }
+  inductor = extrude(ind_plan, 2.1 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

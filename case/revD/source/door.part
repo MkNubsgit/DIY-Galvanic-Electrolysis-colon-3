@@ -1,0 +1,40 @@
+partdown 3
+part "Battery door" {
+  material "Standard resin" (density: 1150 kg/m3)
+  color "#c9c3e6"
+  made by print(process: "MSLA")
+  or made by print, material "PETG"
+
+  use base = part("base.part")
+  let bay_y0 = -23.6 mm
+  let bay_y1 = 28 mm + base.gap
+  let bay_cy = (bay_y0 + bay_y1) / 2
+  let bay_d = bay_y1 - bay_y0
+  let screws = [[-36.5 mm, bay_cy], [36.5 mm, bay_cy]]
+
+  // Plate that closes the battery bay from below, flush with the floor
+  sketch plate_plan on xy(-base.floor_t) {
+    bay_part = rect(64 mm, bay_d, center: [0, bay_cy], corner: 1.5 mm)
+    tabs = rect(82 mm, 12 mm, center: [0, bay_cy], corner: 3 mm)
+    outline = bay_part + tabs
+  }
+  plate = extrude(plate_plan, base.floor_t)
+
+  // Countersunk holes for two M3 x 8 flat-head screws into the base's bosses
+  door_screws = hole(plate.start, at: [[-36.5 mm, -bay_cy], [36.5 mm, -bay_cy]], d: 3.4 mm, countersink_d: 6 mm)
+
+  // Finger notch to lift it out
+  sketch notch_plan on plate.start { notch = rect(14 mm, 3 mm, center: [0, -(bay_y0 + 1 mm)], corner: 1 mm) }
+  finger_notch = cut(notch_plan, depth: 1 mm)
+
+  // Locating ribs that hold the 50 x 34 mm pack in the bay's front left corner, its lead end at the left wall's lead exit
+  // why: the pack is much narrower than the bay, so without them it slides about and pulls on its lead
+  sketch rib_plan on xy {
+    side_rib = rect(1.2 mm, 34.6 mm, center: [19.2 mm, bay_y0 + 17.3 mm])
+    back_rib = rect(51.6 mm, 1.2 mm, center: [-6 mm, bay_y0 + 35.2 mm])
+    ribs = side_rib + back_rib
+  }
+  locating_ribs = extrude(rib_plan, 3 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

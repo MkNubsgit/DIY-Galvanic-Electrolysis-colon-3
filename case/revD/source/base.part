@@ -1,0 +1,142 @@
+partdown 3
+part "Case base" {
+  material "Standard resin" (density: 1150 kg/m3)
+  color "#d8d4ec"
+  made by print(process: "MSLA")
+  or made by print, material "PETG"
+
+  param wall = 2.2 mm in 1.6..3 mm "Wall thickness"
+  param floor_t = 2 mm in 1.6..3 mm "Floor thickness"
+  param gap = 0.8 mm in 0.4..1.5 mm "Room round the board"
+  param front_room = 3.8 mm in 3..6 mm "Room in front of the board for the battery lead"
+  // why: 3.5 mm over the shelf, so untrimmed through-hole leads (up to about 3 mm) clear it
+  param standoff = 16.9 mm in 13..18 mm "Board standoff height"
+  param bay_h = 11.8 mm in 8..14 mm "Battery bay height"
+  param shelf_t = 1.6 mm in 1.2..2.4 mm "Shelf over the battery"
+  param pilot_d = 2.8 mm in 2.5..3 mm "Screw pilot hole"
+
+  // why: the rev D Li-ion board is 128 x 56 mm, centred on the origin, USB edge toward +Y
+  let board_top = standoff + 1.6 mm
+  // why: 7.5 mm of room over the board for the encoder body, buzzer and OLED
+  let rim_h = board_top + 7.5 mm
+  let inner_w = 128 mm + 2 * gap
+  let cav_y0 = -28 mm - gap - front_room
+  let cav_y1 = 28 mm + gap
+  let cav_cy = (cav_y0 + cav_y1) / 2
+  let inner_d = cav_y1 - cav_y0
+  let out_w = inner_w + 2 * wall
+  let out_d = inner_d + 2 * wall
+  // why: the board's four corner holes (H1-H4); H5 in the middle of the front edge rests on a pad
+  let hole_pts = [[-60.7 mm, 24.7 mm], [60.5 mm, 24.5 mm], [-60.5 mm, -24.5 mm], [60.5 mm, -24.5 mm]]
+  // why: bay for the EEMB 963450 pack (9.6 x 34 x 50 mm) with its thermistor and foam tape, under the board, loaded from below
+  // why: 2.2 mm over the pack leaves room for the thermistor, the tape and some swelling; any 1S pack up to 60 x 50 x 10 mm fits
+  let bay_w = 64 mm
+  let bay_y0 = -23.6 mm
+  let bay_y1 = cav_y1
+  let bay_cy = (bay_y0 + bay_y1) / 2
+  let bay_d = bay_y1 - bay_y0
+  let bay_wall = 1.6 mm
+  let door_screws = [[-36.5 mm, bay_cy], [36.5 mm, bay_cy]]
+
+  // Outer shell: plain flat sides, the lid screws go down through the board into the corner standoffs
+  sketch footprint on xy(-floor_t) { outline = rect(out_w, out_d, center: [0, cav_cy], corner: 4 mm) }
+  shell_body = extrude(footprint, rim_h + floor_t)
+
+  // Hollow inside
+  sketch cavity_plan on xy(rim_h) { inside = rect(inner_w, inner_d, center: [0, cav_cy], corner: 1.5 mm) }
+  cavity = cut(cavity_plan, depth: rim_h)
+
+  // Battery bay walls, from the floor to the shelf
+  sketch bay_wall_plan on xy {
+    ring = rect(bay_w + 2 * bay_wall, bay_d + 2 * bay_wall, center: [0, bay_cy]) - rect(bay_w, bay_d, center: [0, bay_cy], corner: 1.5 mm)
+  }
+  bay_walls = extrude(bay_wall_plan, bay_h)
+  // Shelf over the bay keeps the board's solder pins off the battery
+  sketch shelf_plan on xy(bay_h) { shelf = rect(bay_w + 2 * bay_wall, bay_d + 2 * bay_wall, center: [0, bay_cy]) }
+  shelf = extrude(shelf_plan, shelf_t)
+  // Pad under the board's middle hole (H5): carries the push of the knob, no screw into the bay
+  sketch pad_plan on xy(bay_h + shelf_t) { pad = circle(d: 6 mm, center: [0, -24.5 mm]) }
+  centre_pad = extrude(pad_plan, standoff - bay_h - shelf_t)
+
+  // Bosses for the battery door's two screws, beside the bay
+  sketch door_boss_plan on xy { bosses = repeat(circle(d: 8 mm), at: door_screws) }
+  door_bosses = extrude(door_boss_plan, 8 mm)
+
+  // Corner standoffs under the board, tied to the side walls
+  sketch standoff_plan on xy(-1 mm) {
+    posts = repeat(circle(d: 7 mm), at: hole_pts)
+    webs = rect(5 mm, 4 mm, center: [63 mm, 24.6 mm]) + rect(5 mm, 4 mm, center: [-63 mm, 24.6 mm]) + rect(5 mm, 4 mm, center: [63 mm, -24.5 mm]) + rect(5 mm, 4 mm, center: [-63 mm, -24.5 mm])
+    outline = posts + webs
+  }
+  standoffs = extrude(standoff_plan, standoff + 1 mm)
+  // Self-tapping pilots for the lid's M3 x 14 screws, which pass through the lid posts and the board
+  sketch board_pilot_plan on xy(standoff) { pilots = repeat(circle(d: pilot_d), at: hole_pts) }
+  board_pilots = cut(board_pilot_plan, depth: 8 mm)
+  sketch board_lead_plan on xy(standoff) { leads = repeat(circle(d: 3.4 mm), at: hole_pts) }
+  board_leads = cut(board_lead_plan, depth: 0.6 mm)
+
+  // Opening for the battery door, which sits flush in the floor
+  sketch door_opening_plan on xy {
+    bay_part = rect(bay_w + 0.6 mm, bay_d + 0.6 mm, center: [0, bay_cy], corner: 1.5 mm)
+    tabs = rect(82.6 mm, 12.6 mm, center: [0, bay_cy], corner: 3 mm)
+    outline = bay_part + tabs
+  }
+  door_opening = cut(door_opening_plan, depth: floor_t)
+  // Pilots for the door's M3 x 8 screws
+  sketch door_pilot_plan on xy(6.5 mm) { pilots = repeat(circle(d: pilot_d), at: door_screws) }
+  door_pilots = cut(door_pilot_plan, depth: 6.5 mm)
+
+  // Lead exit from the bay toward the battery connector (J6, front left)
+  // why: the pack's JST-PH plug (about 6 x 4.5 mm) must pass through it
+  sketch lead_plan on yz(-31.5 mm) { lead = rect(8 mm, 6 mm, center: [-19 mm, bay_h - 3 mm], corner: 1 mm) }
+  lead_exit = cut(lead_plan, depth: bay_wall + 1 mm)
+
+
+  // USB-C opening in the back wall (J1 at X -3)
+  // rough: HRO TYPE-C-31-M-12 is 3.2 mm tall, its plug centre about 1.6 mm above the board
+  // why: the plug's moulded body, up to about 12.5 x 7 mm, has to pass through the wall to seat
+  sketch usb_plan on xz(-28 mm) { usb = rect(13.2 mm, 7.6 mm, center: [-3 mm, board_top + 1.6 mm], corner: 3 mm) }
+  usb_opening = cut(usb_plan, depth: 4 mm)
+
+  // Notch for the power switch actuator (SW1), which travels 2 mm sideways
+  // why: open to the rim so the board drops straight in with the actuator already through the wall; a tab on the lid closes the top
+  // rough: actuator centre about 2 mm above the board
+  sketch switch_plan on xz(-28 mm) { slot_s = slot(from: [13 mm, board_top + 2 mm], to: [13 mm, rim_h + 3 mm], width: 6.4 mm) }
+  switch_slot = cut(switch_plan, depth: 4 mm)
+
+  // Pedal jack hole in the right wall (J2 at Y 16)
+  // rough: PJ-320D snout centre about 2.5 mm above the board
+  // why: the jack's snout ends 0.6 mm inside the wall, so the plug's body must pass through it
+  sketch jack_plan on yz(68 mm) { jack = circle(d: 8 mm, center: [16 mm, board_top + 2.5 mm]) }
+  jack_hole = cut(jack_plan, depth: 4 mm)
+
+  // Return jack hole in the left wall (J3 at Y -9.5) and probe jack hole in the right wall (J4 at Y -8)
+  // rough: PJ-320D snout centre about 2.5 mm above the board, as for the pedal jack
+  // why: the snouts end 0.6 mm inside the walls, so the plug bodies must pass through them; the user chose jacks over terminals
+  sketch return_jack_plan on yz(-64 mm) { jack = circle(d: 8 mm, center: [-9.5 mm, board_top + 2.5 mm]) }
+  return_jack_hole = cut(return_jack_plan, depth: 4 mm)
+  sketch probe_jack_plan on yz(68 mm) { jack = circle(d: 8 mm, center: [-8 mm, board_top + 2.5 mm]) }
+  probe_jack_hole = cut(probe_jack_plan, depth: 4 mm)
+
+  // Raised labels under each jack, read from outside: the left wall's text is mirrored so it reads from the left
+  // why: the user relies on clear labels to keep the probe and return leads apart
+  sketch left_label_plan on yz(-out_w / 2) {
+    ret = mirror(text("RETURN +", height: 3.5 mm, font: bold, at: [9.5 mm, board_top + 2.5 mm - 9 mm], align: center), across: y)
+  }
+  left_label = extrude(left_label_plan, 0.6 mm, down: true)
+  sketch right_label_plan on yz(out_w / 2) {
+    probe = text("PROBE -", height: 3.5 mm, font: bold, at: [-8 mm, board_top + 2.5 mm - 9 mm], align: center)
+    pedal = text("PEDAL", height: 3.5 mm, font: bold, at: [14.5 mm, board_top + 2.5 mm - 9 mm], align: center)
+    both_r = probe + pedal
+  }
+  right_label = extrude(right_label_plan, 0.6 mm)
+
+  // Softened outside edges
+  base_rim = fillet(edges(shell_body.start, shell_body.sides), 1 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+
+  // why: must lie flat on the Halot Lite's 192 x 120 mm plate
+  check size.x <= 190 mm
+  check size.y <= 120 mm
+}

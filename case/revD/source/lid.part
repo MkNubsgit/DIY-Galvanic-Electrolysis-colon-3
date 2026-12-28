@@ -1,0 +1,91 @@
+partdown 3
+part "Case lid" {
+  material "Standard resin" (density: 1150 kg/m3)
+  color "#c9c3e6"
+  made by print(process: "MSLA")
+  or made by print, material "PETG"
+
+  use base = part("base.part")
+  param plate_t = 2 mm in 1.6..3 mm "Lid thickness"
+  param post_d = 6.5 mm in 5.5..7 mm "Screw post diameter"
+
+  let wall = base.wall
+  let gap = base.gap
+  let board_top = base.standoff + 1.6 mm
+  let rim_h = board_top + 7.5 mm
+  let inner_w = 128 mm + 2 * gap
+  let cav_y0 = -28 mm - gap - base.front_room
+  let cav_y1 = 28 mm + gap
+  let cav_cy = (cav_y0 + cav_y1) / 2
+  let inner_d = cav_y1 - cav_y0
+  let out_w = inner_w + 2 * wall
+  let out_d = inner_d + 2 * wall
+  // why: the board's four corner holes; the lid screws clamp the board onto the base's standoffs
+  let hole_pts = [[-60.7 mm, 24.7 mm], [60.5 mm, 24.5 mm], [-60.5 mm, -24.5 mm], [60.5 mm, -24.5 mm]]
+  // rough: 0.96 in module; active area centre taken 12 mm below the module's header edge
+  let win = [-43.2 mm, 12.3 mm]
+  let knob_at = [-18 mm, 11 mm]
+  let buzzer = [-20 mm, -7 mm]
+  let led = [20.6 mm, 2.4 mm]
+  let chg_led = [-24.6 mm, 25.8 mm]
+  let lid_top = rim_h + plate_t
+
+  // Flat lid plate over the whole board, same footprint as the base
+  sketch footprint on xy(rim_h) { outline = rect(out_w, out_d, center: [0, cav_cy], corner: 4 mm) }
+  top_plate = extrude(footprint, plate_t)
+
+  // Posts under the plate down to the board's corner holes, so the sides stay flat
+  sketch post_plan on xy(rim_h) { posts = repeat(circle(d: post_d), at: hole_pts) }
+  posts = extrude(post_plan, rim_h - board_top, down: true)
+
+  // Softened top edge of the plate
+  plate_edge = chamfer(edges(top_plate.end, top_plate.sides), 0.8 mm)
+
+  // Locating skirt just inside the base walls, cut back where the three jack plugs enter
+  // why: a plug body up to 8 mm across reaches above the skirt's lower edge
+  sketch skirt_plan on xy(rim_h - 2 mm) {
+    ring = rect(inner_w - 0.4 mm, inner_d - 0.4 mm, center: [0, cav_cy], corner: 1.3 mm) - rect(inner_w - 2.8 mm, inner_d - 2.8 mm, center: [0, cav_cy], corner: 0.5 mm)
+    jack_gaps = rect(8 mm, 12 mm, center: [-inner_w / 2, -9.5 mm]) + rect(8 mm, 12 mm, center: [inner_w / 2, -8 mm]) + rect(8 mm, 12 mm, center: [inner_w / 2, 16 mm])
+    outline = ring - jack_gaps
+  }
+  skirt = extrude(skirt_plan, 2 mm)
+
+  // Tab that closes the top of the base's switch notch, about 1 mm above the actuator
+  sketch switch_tab_plan on xy(rim_h) { tab = rect(6 mm, wall - 0.1 mm, center: [13 mm, cav_y1 + wall / 2 + 0.05 mm]) }
+  switch_tab = extrude(switch_tab_plan, rim_h - board_top - 4 mm, down: true)
+
+  // Screen window, flared toward the viewer
+  sketch window_plan on xy(lid_top) { flare = rect(27 mm, 16 mm, center: win, corner: 1.5 mm) }
+  window = cut(window_plan, depth: plate_t, draft: 28 deg)
+
+  // Knob shaft, sound holes over the buzzer, and peep holes over the status and charge LEDs
+  sketch panel_plan on xy(lid_top) {
+    shaft_hole = circle(d: 8 mm, center: knob_at)
+    sound = repeat(circle(d: 1.8 mm), at: ring(center: buzzer, d: 7 mm, count: 6)) + circle(d: 1.8 mm, center: buzzer)
+    peeps = circle(d: 2 mm, center: led) + circle(d: 2 mm, center: chg_led)
+    outline = shaft_hole + sound + peeps
+  }
+  panel_holes = cut(panel_plan, depth: plate_t + 1 mm)
+
+  // Countersunk holes for M3 x 16 flat heads, flush with the top; the post below keeps a full wall
+  sketch countersink_plan on xy(lid_top) { heads = repeat(circle(d: 6 mm), at: hole_pts) }
+  countersinks = cut(countersink_plan, depth: 1.6 mm, draft: 45 deg)
+  sketch screw_plan on xy(lid_top) { shanks = repeat(circle(d: 3.4 mm), at: hole_pts) }
+  screw_holes = cut(screw_plan, depth: plate_t + rim_h - board_top + 0.1 mm)
+
+  // Raised labels beside the return, probe and pedal jacks, and the charge light
+  // why: the user relies on clear labels to keep the probe and return leads apart
+  sketch label_plan on xy(lid_top) {
+    ret = text("RETURN +", height: 3.5 mm, font: bold, at: [-52 mm, -11.2 mm], align: center)
+    probe = text("PROBE -", height: 3.5 mm, font: bold, at: [53 mm, -9.7 mm], align: center)
+    pedal = text("PEDAL", height: 3.5 mm, font: bold, at: [55 mm, 14.3 mm], align: center)
+    chg = text("CHG", height: 2.5 mm, font: bold, at: [-24.6 mm, 21 mm], align: center)
+    outline = ret + probe + pedal + chg
+  }
+  labels = extrude(label_plan, 0.6 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+
+  check size.x <= 190 mm
+  check size.y <= 120 mm
+}
