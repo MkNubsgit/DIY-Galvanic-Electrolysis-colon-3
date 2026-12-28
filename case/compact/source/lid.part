@@ -1,0 +1,117 @@
+partdown 3
+part "Case lid" {
+  material "Standard resin" (density: 1150 kg/m3)
+  color "#b9b2e3"
+  made by print(process: "MSLA")
+  or made by print, material "PETG"
+
+  param wall = 2 mm in 1.6..3 mm "Wall thickness"
+  param lid_t = 4 mm in 3..6 mm "Lid thickness"
+  param inner_l = 185.9 mm in 185..190 mm "Inside length"
+  param inner_w = 104 mm in 100..110 mm "Inside width"
+  param inner_h = 24.5 mm in 22..32 mm "Inside height"
+  param standoff = 5 mm in 2..7 mm "Board standoff height"
+
+  let bay_l = 70.5 mm
+  let bay_w = 49.5 mm
+  let bay_x0 = 2 mm
+  let bay_y0 = 2 mm
+  let bay_x1 = bay_x0 + bay_l
+  let pocket_y0 = inner_w - 0.6 mm - 48.4 mm
+  let boss_y = 50 mm
+  param lug_d = 9 mm in 8..10 mm "Screw lug diameter"
+  let pocket_y1 = inner_w - 0.6 mm
+  let lug_y = inner_w + wall + 3.2 mm
+  let screen = [100 mm, 25 mm]
+  // why: window sits 2 mm toward the module's header edge, over the active area
+  let win = [100 mm, 27 mm]
+  // rough: 0.96 in SSD1306 modules vary by seller, about 26-27.8 x 27-28 mm
+  param oled_w = 27.3 mm "Screen module width"
+  param oled_h = 27.8 mm "Screen module height"
+  param oled_slack = 1.3 mm in 0.6..2 mm "Extra room round the screen module"
+  param roof = 2.5 mm in 1.6..3 mm "Lid thickness over the screen glass"
+  let pk_w = oled_w + oled_slack
+  let pk_h = oled_h + oled_slack
+  let frame_wall = 1.2 mm
+  let frame_drop = 3 mm
+  let knob_at = [142 mm, 25 mm]
+  // why: the piezo is soldered to the PCB beside J9, its body just clear of the Pico's edge (board x 50.5, y 40.6 mm)
+  let buzzer = [51.35 mm, 96.3 mm]
+  let screw_pts = [[10 mm, lug_y], [inner_l - 10 mm, lug_y], [inner_l - 3.4 mm, 3.4 mm], [inner_l - 3.4 mm, boss_y], [bay_x1 + 5.2 mm, bay_y0 + bay_w / 2]]
+
+  // Lid plate, same footprint as the base with its back lugs
+  sketch footprint on xy(inner_h) {
+    box = rect(inner_l + 2 * wall, inner_w + 2 * wall, center: [inner_l / 2, inner_w / 2])
+    lugs = repeat(circle(d: lug_d), at: [[10 mm, lug_y], [inner_l - 10 mm, lug_y]])
+    outline = round(box + lugs, 3 mm)
+  }
+  top_plate = extrude(footprint, lid_t)
+
+  // Locating skirt inside the walls, cut away round the bay, the bosses and the USB plug
+  sketch skirt_plan on xy(inner_h - 4 mm) {
+    ring = rect(inner_l - 0.6 mm, inner_w - 0.6 mm, center: [inner_l / 2, inner_w / 2]) - rect(inner_l - 3 mm, inner_w - 3 mm, center: [inner_l / 2, inner_w / 2])
+    bay_gap = rect(bay_x1 + 3.6 mm, bay_y0 + bay_w + 3.6 mm, center: [(bay_x1 + 1.6 mm) / 2, (bay_y0 + bay_w + 1.6 mm) / 2])
+    boss_gaps = repeat(circle(d: 9 mm), at: [[inner_l - 3.4 mm, 3.4 mm], [inner_l - 3.4 mm, boss_y]])
+    usb_gap = rect(4 mm, 16 mm, center: [1 mm, pocket_y0 + 24.2 mm])
+    outline = ring - bay_gap - boss_gaps - usb_gap
+  }
+  skirt = extrude(skirt_plan, 4.5 mm)
+
+  // Posts that keep the PCB corners on the base pads, 0.7 mm above the board for tolerance
+  sketch post_plan on xy(standoff + 2.3 mm) {
+    posts = repeat(rect(4 mm, 4 mm), at: [[2.8 mm, pocket_y0 + 2.9 mm], [inner_l - 2.8 mm, pocket_y0 + 2.9 mm], [2.8 mm, pocket_y1 - 2.9 mm], [inner_l - 2.8 mm, pocket_y1 - 2.9 mm]])
+  }
+  hold_posts = extrude(post_plan, inner_h - standoff - 2.3 mm + 0.5 mm)
+
+
+  // Opening over the battery holder, so its switch stays reachable
+  sketch bay_opening_plan on xy(inner_h - 1 mm) { opening = rect(bay_l, bay_w, center: [bay_x0 + bay_l / 2, bay_y0 + bay_w / 2]) }
+  bay_opening = cut(bay_opening_plan)
+
+  // Frame under the lid that locates the screen module; open at the header edge for its wires
+  sketch screen_frame_plan on xy(inner_h - frame_drop) {
+    ring_s = rect(pk_w + 2 * frame_wall, pk_h + 2 * frame_wall, center: screen) - rect(pk_w, pk_h, center: screen)
+    wire_gap = rect(16 mm, 4 mm, center: [screen[0], screen[1] + pk_h / 2])
+    // why: corner notches take a dab of hot glue or the ends of a foam-tape strip that holds the module up
+    glue_notches = repeat(rect(3 mm, 4 mm), at: [[screen[0] - pk_w / 2, screen[1] - pk_h / 2 + 4 mm], [screen[0] + pk_w / 2, screen[1] - pk_h / 2 + 4 mm], [screen[0] - pk_w / 2, screen[1] + pk_h / 2 - 4 mm], [screen[0] + pk_w / 2, screen[1] + pk_h / 2 - 4 mm]])
+    outline = ring_s - wire_gap - glue_notches
+  }
+  screen_frame = extrude(screen_frame_plan, frame_drop + 0.5 mm)
+
+  // Pocket in the lid's underside; the screen glass rests on its roof
+  sketch screen_pocket_plan on xy(inner_h + lid_t - roof) { pocket_s = rect(pk_w, pk_h, center: screen) }
+  screen_pocket = cut(screen_pocket_plan, depth: lid_t - roof + 0.5 mm)
+
+  // Window over the active area, flared toward the viewer
+  sketch window_plan on top_plate.end { flare = rect(27.9 mm, 17.4 mm, center: win) }
+  window = cut(window_plan, depth: roof + 0.2 mm, draft: 24 deg)
+
+  // Knob shaft, and sound holes over the PCB-mounted buzzer
+  sketch panel_plan on xy(inner_h) {
+    shaft_hole = circle(d: 7.4 mm, center: knob_at)
+    sound = repeat(circle(d: 1.6 mm), at: ring(center: buzzer, d: 7 mm, count: 5)) + circle(d: 1.6 mm, center: buzzer)
+    outline = shaft_hole + sound
+  }
+  panel_holes = cut(panel_plan)
+
+  // why: pocket under the lid leaves 2.4 mm for the encoder's panel nut
+  sketch encoder_plan on xy(inner_h + 2.4 mm) { pocket = rect(16 mm, 16 mm, center: knob_at) }
+  encoder_pocket = cut(encoder_plan, depth: 3.4 mm)
+
+  // Screw holes, heads recessed to leave 1.2 mm under them
+  screw_holes = hole(top_plate.end, at: screw_pts, d: 3.5 mm, counterbore_d: 6.6 mm, counterbore_depth: lid_t - 1.2 mm)
+
+  // Labels by the exits, read from the front and from the jack end
+  sketch label_plan on top_plate.end {
+    pedal = text("PEDAL", height: 3.6 mm, font: bold, at: [120 mm, inner_w - 7.5 mm], align: center)
+    probe = move(turn(text("PROBE -", height: 3.2 mm, font: bold, at: [0, 0], align: center), 90 deg), by: [inner_l - 9 mm, 14 mm])
+    ret = move(turn(text("RETURN +", height: 3.2 mm, font: bold, at: [0, 0], align: center), 90 deg), by: [inner_l - 9 mm, 38 mm])
+    outline = pedal + probe + ret
+  }
+  labels = cut(label_plan, depth: 0.6 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+
+  check size.x <= 190 mm
+  check size.y <= 120 mm
+}

@@ -1,7 +1,8 @@
-# Galvanic electrolysis controller, hardware rev B.
+# Galvanic electrolysis controller, hardware rev B (breadboard) and rev C (PCB).
 # Raspberry Pi Pico H (RP2040), MicroPython 1.22+. Save to the Pico as main.py.
 #
-# Requires rev B wiring: GP20 supplies the booster, the pedal is in series with
+# Requires the booster drive on GP6-GP9 (GP6/GP8 phase A to
+# rows 24/32, GP7/GP9 phase B to rows 28/36); GP16-GP19 unused. GP20 supplies the booster, the pedal is in series with
 # the output, and the ADC reads both sides of R5.
 #
 # Knob held at power-up: Python prompt, outputs off.
@@ -14,7 +15,7 @@ import os
 import rp2
 import time
 
-VERSION = "B5"
+VERSION = "B8"
 
 # ---- Board values ----
 R5_K = 2.0          # kOhm, in series with the output
@@ -31,7 +32,10 @@ I_TRIP = 1.15       # mA, instant fault
 LU_MAX = 90         # LU (units of lye) per shot
 T_MAX = 60.0        # seconds per shot
 LEAK_MAX = 0.03     # mA allowed while the current is set to zero
-HV_MIN = 12.0       # V, minimum booster output to start a shot
+HV_FLOOR = 9.0      # V, booster output below this means a failed stage (BOOSTER LOW)
+HV_BASE = 4.0       # V, Q1 headroom plus margin
+HV_PER_MA = 8.0     # V per mA: R5 + R12 (3 kOhm) plus 5 kOhm for skin and needle
+PLUG_K = 4.7        # kOhm, bench test resistor
 STALL_US = 60000    # us, maximum gap between current readings
 WDT_MS = 800
 
@@ -41,6 +45,11 @@ BENCH_STEPS = (0.10, 0.30, 0.50, 0.70, 1.00)
 
 class Fault(Exception):
     pass
+
+
+def hv_need(ma):
+    """Booster output needed to drive ma through R5, R12, Q1 and 5 kOhm of skin and needle."""
+    return max(HV_FLOOR, HV_BASE + HV_PER_MA * ma)
 
 
 # ======================================================================
@@ -64,7 +73,7 @@ def _pump_prog():
 
 class Pump:
     def __init__(self):
-        for n in (16, 17, 18, 19, 20):
+        for n in (6, 7, 8, 9, 20):
             Pin(n, Pin.OUT, value=0)
             # Pad control: 12 mA drive strength. 0x4001C004 is GPIO0 on the RP2040
             # (different on the RP2350 / Pico 2).
@@ -74,13 +83,13 @@ class Pump:
         # pedal held. Low after reset.
         self.supply = Pin(20, Pin.OUT, value=0)
         self.on = False
-        self.sm = rp2.StateMachine(0, _pump_prog, freq=64000, set_base=Pin(16))
+        self.sm = rp2.StateMachine(0, _pump_prog, freq=64000, set_base=Pin(6))
         self.stop()
 
     def stop(self):
         self.sm.active(0)
         # Re-initialising empties the FIFO and drives the pins low.
-        self.sm.init(_pump_prog, freq=64000, set_base=Pin(16))
+        self.sm.init(_pump_prog, freq=64000, set_base=Pin(6))
         self.on = False
 
     def kill(self):
@@ -270,6 +279,7 @@ class TreatProfile:
         self.falling = False
         self.done = False
         self.limit_s = min(T_MAX, 3 * (self.target / (10 * self.ma) + 2 * self.ramp) + 2)
+        self.hv_min = hv_need(self.ma)
 
     def next(self, dt, dose, lo, hi):
         step = self.ma * dt / self.ramp
@@ -300,6 +310,8 @@ class BenchProfile:
         self.done = False
         self.target = 0
         self.limit_s = 10.0
+        # Top step into the plug resistor plus 1 V for Q1
+        self.hv_min = max(HV_FLOOR, 1.0 + max(BENCH_STEPS) * (R5_K + R12_K + PLUG_K))
 
     def next(self, dt, dose, lo, hi):
         want = BENCH_STEPS[self.i]
@@ -361,6 +373,7 @@ class Shot:
         self.acc_leak = self.acc_off = 0.0
         self.over = self.diff = 0
         self.open_s = 0.0
+        self.last = (0.0, 0.0, 0.0)
 
     def active(self):
         return self.state in (CHECK, CHARGE, RUN)
@@ -372,6 +385,7 @@ class Shot:
         self.dac.off()
 
     def finish(self, text):
+        self.last = (self.set, self.lo, self.hi)     # before safe() zeroes the setting
         self.safe()
         self.result = text
         self.state = RELEASE
@@ -450,11 +464,14 @@ class Shot:
         self.guard()
 
         if st == CHARGE:
-            if self.hv >= HV_MIN:
+            if self.hv >= self.profile.hv_min:
                 self.state = RUN
                 self.t = 0.0
             elif self.t > 0.8:
-                raise Fault("BOOSTER LOW")
+                if self.hv < HV_FLOOR:
+                    raise Fault("BOOSTER LOW")
+                # Booster works but cannot drive this setting: lower the current.
+                self.finish("LOW VOLTAGE")
             return
 
         # RUN
@@ -466,7 +483,8 @@ class Shot:
         if self.set >= 0.08 and self.lo < 0.5 * self.set:
             self.open_s += dt
             if self.open_s > 0.3:
-                self.finish("NO CONTACT")
+                # Current short of the setting: booster sagging, or no path through the skin.
+                self.finish("LOW VOLTAGE" if self.hv < hv_need(self.set) else "NO CONTACT")
                 return
         else:
             self.open_s = 0.0
@@ -541,6 +559,7 @@ class App:
         self.cursor = 0
         self.editing = False
         self.bench = False
+        self.report = None                   # last bench run, shown until the knob is used
         self.shots = 0
         self.total = 0.0
         self.msg = "RESTARTED: HUNG" if reset_cause() == WDT_RESET else ""
@@ -622,6 +641,7 @@ class App:
                     self.wdt.feed()
             self.last = time.ticks_us()
             self.msg = "BENCH PASS" if ok else "BENCH FAIL"
+            self.report = (self.msg, sh.result, list(p.rows), sh.last)
             self.bench = False
         else:
             self.msg = "%s %.1fLU" % (sh.result, sh.dose)
@@ -650,6 +670,9 @@ class App:
             self.msg = self.lock = ""
         if pushed or n:
             self.msg = ""
+            if self.report:
+                self.report = None
+                return
         if pushed:
             if c == 3:
                 self.bench = not self.bench
@@ -673,6 +696,21 @@ class App:
     def draw_menu(self):
         s = self.s
         why = self.why_locked()
+        if self.report:
+            # Bench result: how the run ended, then set / low side / high side per step.
+            # The first step out of tolerance (or the reading at the stop) is highlighted.
+            msg, res, steps, last = self.report
+            rows = [msg, res, "Set   Low   High"]
+            sel = -1
+            for want, lo, hi in steps:
+                if sel < 0 and (abs(lo - want) > 0.05 * want + 0.01 or abs(hi - lo) > 0.05 * want + 0.02):
+                    sel = len(rows)
+                rows.append("%.2f%6.3f%6.3f" % (want, lo, hi))
+            if res != "DONE" and len(rows) < 8:
+                sel = len(rows)
+                rows.append("%.2f%6.3f%6.3f" % last)
+            self.oled.lines(rows, sel)
+            return
         if self.bench:
             rows = ("BENCH TEST", "", "4.7k RESISTOR", "ONLY. NO SKIN.", "", "Hold pedal 5 s",
                     "Knob cancels", self.msg)
@@ -718,6 +756,7 @@ class App:
 
     def fault_loop(self, wdt):
         self.make_safe()
+        print("FAULT:", self.fault)
         sh = self.shot
         dose = sh.dose if sh else 0
         self.oled.lines(("**** FAULT ****", "", self.fault, "", "Release pedal.",
@@ -756,7 +795,7 @@ class App:
 def start():
     if "RP2040" not in os.uname().machine:
         raise RuntimeError("This file is for the original Pico (RP2040) only")
-    for n in (16, 17, 18, 19, 20):
+    for n in (6, 7, 8, 9, 20):
         Pin(n, Pin.OUT, value=0)
     if not Pin(12, Pin.IN, Pin.PULL_UP).value():
         time.sleep_ms(30)

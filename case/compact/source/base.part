@@ -1,0 +1,123 @@
+partdown 3
+part "Case base" {
+  material "Standard resin" (density: 1150 kg/m3)
+  color "#d8d4ec"
+  made by print(process: "MSLA")
+  or made by print, material "PETG"
+
+  param wall = 2 mm in 1.6..3 mm "Wall thickness"
+  param floor_t = 2 mm in 1.6..3 mm "Floor thickness"
+  param inner_l = 185.9 mm in 185..190 mm "Inside length"
+  param inner_w = 104 mm in 100..110 mm "Inside width"
+  param inner_h = 24.5 mm in 22..32 mm "Inside height"
+  param standoff = 5 mm in 2..7 mm "Board standoff height"
+
+  // why: the 3xAA holder with its switch, 68.5 x 47.5 x 19.6 mm
+  let hold_l = 68.5 mm
+  let hold_w = 47.5 mm
+  let hold_h = 19.6 mm
+  let bay_l = hold_l + 2 mm
+  let bay_w = hold_w + 2 mm
+  let bay_x0 = 2 mm
+  let bay_y0 = 2 mm
+  let bay_x1 = bay_x0 + bay_l
+  // why: holder top sits 1 mm below the rim so its wires pass under the lid
+  let bay_floor = inner_h - 1 mm - hold_h
+  // why: board pocket runs end to end so the base fits flat on the 192 mm Halot Lite plate
+  // why: 0.7 mm clear on each long edge so the board drops in without forcing the walls
+  let pocket_y0 = inner_w - 0.6 mm - 48.4 mm
+  let pocket_y1 = inner_w - 0.6 mm
+  let lug_y = inner_w + wall + 3.2 mm
+  let exit_z = inner_h - 8.2 mm
+  // why: bosses kept clear of the wider board pocket
+  let boss_y = 50 mm
+  param boss_d = 8 mm in 7..10 mm "Screw boss diameter"
+  param lug_d = 9 mm in 8..10 mm "Screw lug diameter"
+  param pilot_d = 2.8 mm in 2.5..3 mm "Screw pilot hole"
+
+  // Outer shell, with screw lugs on the back wall (the board fills the length, so no corner bosses fit there)
+  sketch footprint on xy(-floor_t) {
+    box = rect(inner_l + 2 * wall, inner_w + 2 * wall, center: [inner_l / 2, inner_w / 2])
+    lugs = repeat(circle(d: lug_d), at: [[10 mm, lug_y], [inner_l - 10 mm, lug_y]])
+    outline = round(box + lugs, 3 mm)
+  }
+  shell_body = extrude(footprint, inner_h + floor_t)
+
+  // Hollow inside
+  sketch cavity_plan on xy(inner_h) { inside = rect(inner_l, inner_w, center: [inner_l / 2, inner_w / 2]) }
+  cavity = cut(cavity_plan, depth: inner_h)
+
+  // Battery bay walls, front left
+  sketch bay_block_plan on xy(-1 mm) { block = rect(bay_x1 + 3 mm, bay_y0 + bay_w + 3 mm, center: [(bay_x1 + 1 mm) / 2, (bay_y0 + bay_w + 1 mm) / 2]) }
+  bay_block = extrude(bay_block_plan, inner_h + 1 mm)
+  sketch bay_pocket_plan on xy(inner_h) { pocket = rect(bay_l, bay_w, center: [bay_x0 + bay_l / 2, bay_y0 + bay_w / 2]) }
+  bay_pocket = cut(bay_pocket_plan, depth: inner_h - bay_floor)
+
+  // Push-out opening under the holder, leaving a 4 mm ledge
+  sketch pushout_plan on xy { opening = rect(bay_l - 8 mm, bay_w - 8 mm, center: [bay_x0 + bay_l / 2, bay_y0 + bay_w / 2], corner: 3 mm) }
+  pushout = cut(pushout_plan)
+
+  // Battery wire slots at each end of the bay's right wall
+  sketch wire_slot_plan on xy(inner_h) {
+    slots = rect(5 mm, 12 mm, center: [bay_x1 + 1.5 mm, bay_y0 + 6 mm]) + rect(5 mm, 12 mm, center: [bay_x1 + 1.5 mm, bay_y0 + bay_w - 6 mm])
+  }
+  wire_slots = cut(wire_slot_plan, depth: inner_h - bay_floor - 3 mm)
+
+  // Screw bosses inside: back right corner, right wall, beside the bay
+  let boss_pts = [[inner_l - 3.4 mm, 3.4 mm], [inner_l - 3.4 mm, boss_y], [bay_x1 + 5.2 mm, bay_y0 + bay_w / 2]]
+  sketch boss_plan on xy(-1 mm) { posts = repeat(circle(d: boss_d), at: boss_pts) }
+  bosses = extrude(boss_plan, inner_h + 1 mm)
+
+  // Self-tapping pilots for M3 screws, sized so brittle resin is not split by the thread
+  let screw_pts = [[10 mm, lug_y], [inner_l - 10 mm, lug_y], [inner_l - 3.4 mm, 3.4 mm], [inner_l - 3.4 mm, boss_y], [bay_x1 + 5.2 mm, bay_y0 + bay_w / 2]]
+  sketch pilot_plan on xy(inner_h) { pilot_holes = repeat(circle(d: pilot_d), at: screw_pts) }
+  pilots = cut(pilot_plan, depth: 14 mm)
+  // Lead-in at each pilot so the screw starts square and does not load the rim
+  sketch lead_plan on xy(inner_h) { leads = repeat(circle(d: 3.6 mm), at: screw_pts) }
+  pilot_leads = cut(lead_plan, depth: 0.8 mm)
+
+  // PCB corner pads; the rev C board keeps its corners clear for these
+  sketch pad_plan on xy(-1 mm) {
+    pads = repeat(rect(5.6 mm, 5 mm), at: [[2.5 mm, pocket_y0 + 2.5 mm], [inner_l - 2.5 mm, pocket_y0 + 2.5 mm], [2.5 mm, pocket_y1 - 2.5 mm], [inner_l - 2.5 mm, pocket_y1 - 2.5 mm]])
+  }
+  board_pads = extrude(pad_plan, standoff + 1 mm)
+
+  // Guide ribs on the front edge of the board pocket
+  sketch rib_plan on xy(-1 mm) {
+    ribs = repeat(rect(7.6 mm, 1.6 mm), at: [[3.3 mm, pocket_y0 - 0.8 mm], [inner_l - 3.3 mm, pocket_y0 - 0.8 mm]])
+  }
+  board_ribs = extrude(rib_plan, standoff + 4 mm)
+
+  // Pico USB opening, right at the board's end
+  sketch usb_plan on yz(0.5 mm) { usb = rect(14 mm, 11 mm, center: [pocket_y0 + 24.2 mm, standoff + 6.5 mm]) }
+  usb_slot = cut(usb_plan, depth: wall + 1.5 mm)
+
+  // Panel holes for the probe and return jacks, right end wall
+  sketch jack_plan on yz(inner_l + wall + 1 mm) { jacks = repeat(circle(d: 6.5 mm), at: [[14 mm, 13 mm], [38 mm, 13 mm]]) }
+  jack_holes = cut(jack_plan, depth: wall + 1.5 mm)
+
+  // Pedal cable grommet collar on the back wall, teardrop underside so it prints without supports
+  let collar_r = 7.85 mm
+  sketch collar_plan on xz(-(inner_w + wall + 2.6 mm)) {
+    disc = circle(r: collar_r, center: [120 mm, exit_z])
+    drop = polygon([[120 mm - collar_r * 0.7071, exit_z - collar_r * 0.7071], [120 mm + collar_r * 0.7071, exit_z - collar_r * 0.7071], [120 mm, exit_z - collar_r * 1.4142]])
+    outline = disc + drop
+  }
+  collar = extrude(collar_plan, 4.1 mm)
+  // why: flared mouth so the pedal cable bends gently where it leaves the case
+  pedal_bore = hole(collar.start, at: [120 mm, inner_w + wall + 2.6 mm, exit_z], d: 6.5 mm, countersink_d: 12.5 mm, depth: 6 mm)
+
+  // Cable-tie anchor inside, beside the pedal exit, as strain relief
+  sketch anchor_plan on yz(106 mm) {
+    block = polygon([[inner_w + 0.5 mm, exit_z - 7 mm], [inner_w - 4.5 mm, exit_z - 4.5 mm], [inner_w - 4.5 mm, exit_z + 1.5 mm], [inner_w + 0.5 mm, exit_z + 1.5 mm]])
+  }
+  anchor = extrude(anchor_plan, 8 mm)
+  sketch tie_plan on xy(exit_z + 2.5 mm) { tie = rect(4 mm, 1.8 mm, center: [110 mm, inner_w - 2.1 mm]) }
+  tie_slot = cut(tie_plan, depth: 10 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+
+  // why: must lie flat on the Halot Lite's 192 x 120 mm plate
+  check size.x <= 190 mm
+  check size.y <= 120 mm
+}

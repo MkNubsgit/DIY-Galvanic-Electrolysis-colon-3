@@ -4,7 +4,7 @@ A battery-powered galvanic hair electrolysis machine, built on a BusBoard SB830 
 
 It is based on sophie's open hardware design ([hair-electrolysis-machine-hardware](https://gitlab.scd31.com/sophie/hair-electrolysis-machine-hardware) and the [scd31.com write-up](https://www.scd31.com/posts/diy-hair-electrolysis-machine)), reworked for a Raspberry Pi Pico H.
 
-> **Status:** Circuit and firmware have been checked in SPICE and in an RP2040 emulator, no board has been built nor bench tested yet. This is NOT an FDA approved medical device.
+> **Status:** The rev B board (SB830) has been built and bench tested. Rev C (PCB) has been ordered and not yet assembled. This is NOT an FDA approved medical device.
 
 ## Pictures
 
@@ -44,8 +44,8 @@ All six sheets: `docs/wiring-set-rev-B.pdf`.
 
 | | |
 |---|---|
-| Hardware | Rev B |
-| Firmware | B5 (`firmware/main.py`, MicroPython) |
+| Hardware | Rev B (SB830) and rev C (PCB) |
+| Firmware | B8 (`firmware/main.py`, MicroPython). Booster drive on GP6–GP9 |
 | Values | R5 2 kΩ, R8 33 kΩ, R9 15 kΩ, C6 47 nF (473) |
 | Probe | Jack J2 PROBE −, 3.5 mm, tip only, to j50 |
 | Return | Jack J3 RETURN +, 3.5 mm, tip, ring and sleeve joined, to j60. Takes an electrode pad lead |
@@ -55,10 +55,25 @@ All six sheets: `docs/wiring-set-rev-B.pdf`.
 
 The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which must be 1%, or hand-picked to within 1%.
 
+## Rev C (PCB)
+
+Same circuit on a 184.2 × 47 mm two-layer PCB with the SB830 outline. JLCPCB fits the ADC, DAC and op-amp as surface-mount chips; the through-hole parts, Pico and buzzer are hand soldered, and off-board wires go to labelled pads J1–J8.
+
+![Rev C assembly map](docs/pcb-revC/assembly-map-full.png)
+
+| | |
+|---|---|
+| Build guide | `docs/pcb-revC-guide.md` |
+| Parts list | `bom/parts-revC.md` |
+| PCB files | `pcb/revC/Electrolysis-revC-gerbers.zip`, `bom/jlcpcb-revC-bom.csv`, `bom/jlcpcb-revC-cpl.csv` |
+| Case | `case/compact/`: base and lid STLs, 189.9 × 115.7 mm, each prints flat on a 192 × 120 mm resin plate. Screen pocket and buzzer holes in the lid; board on 5 mm standoffs |
+| Firmware | B8. Required booster voltage scales with the current setting (9 V up to 0.625 mA, 12 V at 1 mA); LOW VOLTAGE ends a shot the booster can't drive |
+
 ## Folders
 
-- `firmware/`: `main.py`, firmware B5 for the Pico H.
-- `case/`: `case.scad` (OpenSCAD source) and STLs for the base, lid, screen plate and knob.
+- `firmware/`: `main.py`, firmware B8 for the Pico H.
+- `case/`: `case.scad` (OpenSCAD source) and STLs for the base, lid, screen plate and knob (rev B, SB830).
+  - `compact/`: rev C compact case STLs (base, lid) and Partdown source in `source/`.
 - `pen/`: `needle-pen.scad` STLs for the printed needle pen.
 - `docs/`
   - `build-guide.html`: full build guide (schematic, breadboard layout, parts and current prices, bench tests, pen and case).
@@ -66,12 +81,16 @@ The eight resistor types used are: R5, R6, R7, R8, R9, R12, R14 and R15, which m
   - `renders/`: assembled unit, controls, back wall, inside, and the cable exits.
   - `ui/`: firmware screens captured from the emulator. Single screens in `ui/screens/`.
 - `bom/digikey-order.csv`: DigiKey order as placed :p 
+- `bom/parts-revC.md`, `bom/digikey-pcb-revC.csv`, `bom/jlcpcb-revC-*.csv`: rev C parts.
+- `pcb/revC/`: Gerbers, KiCad board file and preview. `tools/`: Python scripts that generate, route and export the board from the breadboard layout (KiCad 7 `pcbnew`).
+- `tests/`: desktop simulation of the firmware's shot logic (`sim/`) and MicroPython bench scripts for the board (`bench/`). See `tests/README.md`.
+- `docs/pcb-revC-guide.md`: rev C component list, soldering order, wiring and first power-up checks.
 
 ## Build order
 
 1. Build the bench test plug (sheet 6) and ensure it reads 4.6 to 4.75 kΩ tip to tip.
 2. Build the circuit on the breadboard (sheets 2 and 3). Check Q1 with a meter before power.
-3. Power it from a bench supply at 4.5 V with a 200 mA limit, load firmware B5, and run the bench tests from the build guide with the test plug.
+3. Power it from a bench supply at 4.5 V with a 200 mA limit, load the firmware, and run the bench tests from the build guide with the test plug.
 4. Move it to the SB830 (sheets 4 and 5) and fit it to the case.
 
 ## Safety

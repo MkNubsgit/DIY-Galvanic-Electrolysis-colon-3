@@ -1,0 +1,30 @@
+partdown 3
+part "PCB rev C (stand-in)" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f7d4f"
+  bought
+
+  // rough: only the board, the Pico and the tallest parts (C1-C5), to check the fit
+  let x0 = 0.85 mm
+  let y0 = 55.7 mm
+  let z0 = 5 mm
+
+  sketch board_plan on xy(z0) { board = rect(184.2 mm, 47 mm, center: [x0 + 92.1 mm, y0 + 23.5 mm]) }
+  board = extrude(board_plan, 1.6 mm)
+
+  // rough: Pico H on its headers, USB socket at the board edge
+  sketch pico_plan on board.end { pico = rect(51.2 mm, 21 mm, center: [x0 + 26.6 mm, y0 + 23.5 mm]) }
+  pico = extrude(pico_plan, 3.5 mm)
+  sketch usb_plan on pico.end { usb = rect(5.6 mm, 8 mm, center: [x0 + 3.3 mm, y0 + 23.5 mm]) }
+  usb = extrude(usb_plan, 3 mm)
+
+  // rough: C1-C5, 5 mm x 11 mm electrolytics, the tallest parts
+  sketch cap_plan on board.end { caps = repeat(circle(d: 5 mm), at: [[x0 + 63.57 mm, y0 + 37.47 mm], [x0 + 73.73 mm, y0 + 37.47 mm], [x0 + 83.89 mm, y0 + 37.47 mm], [x0 + 94.05 mm, y0 + 37.47 mm], [x0 + 109.29 mm, y0 + 37.47 mm]]) }
+  caps = extrude(cap_plan, 11 mm)
+
+  // rough: TDK PS1240 piezo, 12.2 mm across and 6.5 mm tall, soldered beside J9
+  sketch buzzer_plan on board.end { buzz = circle(d: 12.2 mm, center: [x0 + 50.5 mm, y0 + 40.6 mm]) }
+  buzzer = extrude(buzzer_plan, 6.5 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

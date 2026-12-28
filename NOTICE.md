@@ -42,6 +42,13 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Jumper 33 added: R17 to D1, across the centre gap. Q1's flat face toward column a. Battery red to h21.
 - Jumpers renumbered 1 to 33 from the top of the board down, by the first row each touches.
 
+27 December 2026 (rev C, firmware B8):
+
+- Rev C PCB: same circuit on a two-layer 184.2 × 47 mm board with the SB830 outline. ADS1115, MCP4725 and MCP6002 are surface-mount chips fitted by JLCPCB, with 100 nF decoupling on each, 1 µF on the DAC, 1 nF across the op-amp and 4.7 kΩ I2C pull-ups. Off-board wires go to pads J1–J9; the buzzer is soldered beside J9.
+- Booster drive moved to GP6–GP9 (firmware B7).
+- Firmware B8: the booster voltage required to start a shot is max(9 V, 4 V + 8 V/mA × setting); the bench test needs 9 V. LOW VOLTAGE ends a shot when the booster can't reach that voltage, or when the current falls short while the voltage is below it. BOOSTER LOW now means below 9 V. The bench result screen shows the setting at the stop.
+- Compact case for rev C: 189.9 × 115.7 × 30.5 mm, 2 mm walls, board on 5 mm standoffs, screen pocket in the lid, buzzer holes over the board, 2.8 mm screw pilots, lid held by 5 M3 screws including two lugs on the back wall.
+
 ## Licensing
 
 Under CERN-OHL-P-2.0 section 3.4, this modified design is distributed under the MIT License (`LICENSE`), with these notices and a copy of CERN-OHL-P-2.0.

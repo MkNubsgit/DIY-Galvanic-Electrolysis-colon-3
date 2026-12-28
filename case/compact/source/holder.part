@@ -1,0 +1,13 @@
+partdown 3
+part "3xAA holder (stand-in)" {
+  material "ABS"
+  color "#26262b"
+  bought
+  designation "3xAA battery holder with switch, 68.5 x 47.5 x 19.6 mm"
+
+  // rough: outer block of the holder you already have, sitting on the bay ledge
+  sketch holder_plan on xy(3.9 mm) { block = rect(68.5 mm, 47.5 mm, center: [37.25 mm, 26.75 mm], corner: 1.5 mm) }
+  holder = extrude(holder_plan, 19.6 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
