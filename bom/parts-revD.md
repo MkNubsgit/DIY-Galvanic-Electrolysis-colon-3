@@ -6,7 +6,7 @@ One complete unit. Files: `jlcpcb-revD-bom.csv` and `jlcpcb-revD-cpl.csv` (JLC a
 
 PCB: `pcb/revD/Electrolysis-revD-gerbers.zip`, 2 layers, 128 × 56 mm, standard PCBA (through-hole jacks, switch, encoder and battery connectors included).
 
-Every part on the board, 115 placements, is in `jlcpcb-revD-bom.csv` with its LCSC number. The encoder (SW2) rotation in `jlcpcb-revD-cpl.csv` should be checked in JLC's placement preview before ordering.
+Every part on the board, 115 placements, is in `jlcpcb-revD-bom.csv` with its LCSC number. Rotations and centres in `jlcpcb-revD-cpl.csv` are fitted to JLC's own footprints (`pcb/revD/tools/cpl_fit.json`); every JLC pad lands on its board pad. Diode and LED rotations assume JLC pin 1 is the cathode: check the cathode bands in JLC's placement preview.
 
 ## Other parts
 
