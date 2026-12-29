@@ -6,7 +6,7 @@ One complete unit. Files: `jlcpcb-revD-bom.csv` and `jlcpcb-revD-cpl.csv` (JLC a
 
 PCB: `pcb/revD/Electrolysis-revD-gerbers.zip`, 2 layers, 128 × 56 mm, standard PCBA (through-hole jacks, switch, encoder and battery connectors included).
 
-Every part on the board, 115 placements, is in `jlcpcb-revD-bom.csv` with its LCSC number. Rotations and centres in `jlcpcb-revD-cpl.csv` are fitted to JLC's own footprints (`pcb/revD/tools/cpl_fit.json`); every JLC pad lands on its board pad. Diode and LED rotations assume JLC pin 1 is the cathode: check the cathode bands in JLC's placement preview.
+Every part on the board, 115 placements, is in `jlcpcb-revD-bom.csv` with its LCSC number. Rotations and centres in `jlcpcb-revD-cpl.csv` are fitted to JLC's own footprints (`pcb/revD/tools/cpl_fit.json`); every JLC pad lands on its board pad. Diode and LED polarity was checked against JLC's placement preview.
 
 ## Other parts
 
@@ -25,6 +25,7 @@ Every part on the board, 115 placements, is in `jlcpcb-revD-bom.csv` with its LC
 | 1 | Standard resin, about 80 g | case base, lid and door (`case/revD/`) |
 | 1 | Probe pen, return electrode and foot pedal, each on a 3.5 mm plug | from rev B/C |
 | 1 | 4.7 kΩ resistor | firmware bench test |
+| 1 | Paperclip | presses BOOT and RESET through the lid pinholes |
 
 ## Before plugging in the pack
 

@@ -8,6 +8,7 @@ part "Case lid" {
   use base = part("base.part")
   param plate_t = 2 mm in 1.6..3 mm "Lid thickness"
   param post_d = 6.5 mm in 5.5..7 mm "Screw post diameter"
+  param pin_d = 2 mm in 1.5..2.5 mm "BOOT and RESET pinhole diameter"
 
   let wall = base.wall
   let gap = base.gap
@@ -28,6 +29,9 @@ part "Case lid" {
   let buzzer = [-20 mm, -7 mm]
   let led = [20.6 mm, 2.4 mm]
   let chg_led = [-24.6 mm, 25.8 mm]
+  // why: SW20 (BOOT) and SW21 (RESET) tactile buttons, 1.5 mm tall
+  let boot_btn = [-7.2 mm, -13.4 mm]
+  let reset_btn = [18 mm, -11.6 mm]
   let lid_top = rim_h + plate_t
 
   // Flat lid plate over the whole board, same footprint as the base
@@ -45,7 +49,7 @@ part "Case lid" {
   // why: a plug body up to 8 mm across reaches above the skirt's lower edge
   sketch skirt_plan on xy(rim_h - 2 mm) {
     ring = rect(inner_w - 0.4 mm, inner_d - 0.4 mm, center: [0, cav_cy], corner: 1.3 mm) - rect(inner_w - 2.8 mm, inner_d - 2.8 mm, center: [0, cav_cy], corner: 0.5 mm)
-    jack_gaps = rect(8 mm, 12 mm, center: [-inner_w / 2, -9.5 mm]) + rect(8 mm, 12 mm, center: [inner_w / 2, -8 mm]) + rect(8 mm, 12 mm, center: [inner_w / 2, 16 mm])
+    jack_gaps = rect(8 mm, 13 mm, center: [-inner_w / 2, -9.5 mm]) + rect(8 mm, 13 mm, center: [inner_w / 2, -8 mm]) + rect(8 mm, 13 mm, center: [inner_w / 2, 16 mm])
     outline = ring - jack_gaps
   }
   skirt = extrude(skirt_plan, 2 mm)
@@ -63,9 +67,17 @@ part "Case lid" {
     shaft_hole = circle(d: 8 mm, center: knob_at)
     sound = repeat(circle(d: 1.8 mm), at: ring(center: buzzer, d: 7 mm, count: 6)) + circle(d: 1.8 mm, center: buzzer)
     peeps = circle(d: 2 mm, center: led) + circle(d: 2 mm, center: chg_led)
-    outline = shaft_hole + sound + peeps
+    pins = circle(d: pin_d, center: boot_btn) + circle(d: pin_d, center: reset_btn)
+    outline = shaft_hole + sound + peeps + pins
   }
   panel_holes = cut(panel_plan, depth: plate_t + 1 mm)
+
+  // Guide tubes under the BOOT and RESET pinholes, ending 1.5 mm above the buttons
+  // why: steers a paperclip onto the button and keeps a finger from reaching it
+  sketch guide_plan on xy(rim_h) {
+    tubes = circle(d: pin_d + 3 mm, center: boot_btn) - circle(d: pin_d, center: boot_btn) + circle(d: pin_d + 3 mm, center: reset_btn) - circle(d: pin_d, center: reset_btn)
+  }
+  guides = extrude(guide_plan, rim_h - board_top - 3 mm, down: true)
 
   // Countersunk holes for M3 x 16 flat heads, flush with the top; the post below keeps a full wall
   sketch countersink_plan on xy(lid_top) { heads = repeat(circle(d: 6 mm), at: hole_pts) }
@@ -73,14 +85,16 @@ part "Case lid" {
   sketch screw_plan on xy(lid_top) { shanks = repeat(circle(d: 3.4 mm), at: hole_pts) }
   screw_holes = cut(screw_plan, depth: plate_t + rim_h - board_top + 0.1 mm)
 
-  // Raised labels beside the return, probe and pedal jacks, and the charge light
+  // Raised labels beside the return, probe and pedal jacks, the charge light and the pinholes
   // why: the user relies on clear labels to keep the probe and return leads apart
   sketch label_plan on xy(lid_top) {
     ret = text("RETURN +", height: 3.5 mm, font: bold, at: [-52 mm, -11.2 mm], align: center)
     probe = text("PROBE -", height: 3.5 mm, font: bold, at: [53 mm, -9.7 mm], align: center)
     pedal = text("PEDAL", height: 3.5 mm, font: bold, at: [55 mm, 14.3 mm], align: center)
     chg = text("CHG", height: 2.5 mm, font: bold, at: [-24.6 mm, 21 mm], align: center)
-    outline = ret + probe + pedal + chg
+    boot = text("BOOT", height: 2.5 mm, font: bold, at: [-7.2 mm, -18.4 mm], align: center)
+    reset = text("RESET", height: 2.5 mm, font: bold, at: [18 mm, -18.4 mm], align: center)
+    outline = ret + probe + pedal + chg + boot + reset
   }
   labels = extrude(label_plan, 0.6 mm)
 

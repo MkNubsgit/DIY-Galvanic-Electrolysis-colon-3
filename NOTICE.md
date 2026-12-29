@@ -58,7 +58,8 @@ Modified by Misha Evans, 17–18 December 2026 (hardware rev B, firmware B4):
 - Firmware B9: rev D divider, limiter drop and Li-ion battery thresholds; stops a shot when USB is plugged in; low-battery power-down.
 - Rev D case: 135.2 × 65.8 × 30.6 mm, base, lid and battery door, battery bay under the board for a 9.6 × 34 × 50 mm pack.
 - `tests/sim/test_shot_logic.py` takes the firmware path and checks B8 and B9.
-- Rev D CPL: rotations and centres fitted to JLC's footprints for U4, U5, U8–U11, SW2, J1–J4, J6, J7, D1–D6, D20 and D23.
+- Rev D CPL: rotations and centres fitted to JLC's footprints for U4, U5, U8–U11, SW2, J1–J4, J6, J7, D1–D6 and D20. D23 at 0°: JLC pin 1 of C2286 is the anode.
+- Rev D case: jack openings widened to 10 mm U-slots closed by the lid; pinholes with guide tubes over BOOT and RESET.
 
 ## Licensing
 

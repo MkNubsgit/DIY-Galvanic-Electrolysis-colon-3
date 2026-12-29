@@ -65,7 +65,7 @@ One 128 × 56 mm two-layer board, fully assembled by JLCPCB. Only the OLED modul
 | Monitors | HV and RET dividers 560 kΩ / 100 kΩ. VSYS/3 on GP29, VBUS on GP24 |
 | Jacks | PJ-320D 3.5 mm: return J3 (left wall, RETURN +), probe J4 and pedal J2 (right wall, PROBE −, PEDAL). Tip and sleeve joined on J3 and J4 |
 | Firmware | B9 (`firmware/revD/main.py`): MON_DIV 6.6, LIMIT_V 1.3 V, Li-ion battery thresholds (locked below 3.3 V, LOW below 3.5 V, off after 10 s idle below 3.2 V). A shot stops if USB is plugged in |
-| Case | 135.2 × 65.8 × 30.6 mm, base, lid and battery door in resin on a Halot Lite. Battery bay under the board, 11.8 mm deep, for the EEMB 963450 pack (9.6 × 34 × 50 mm); ribs on the door hold it in the front left corner. Takes any 1S pack up to 60 × 50 × 10 mm. Lid held by 4 M3 × 16 DIN 965 screws through the board's corner holes; door by 2 M3 × 8 flat head screws |
+| Case | 135.2 × 65.8 × 30.6 mm, base, lid and battery door in resin on a Halot Lite. Battery bay under the board, 11.8 mm deep, for the EEMB 963450 pack (9.6 × 34 × 50 mm); ribs on the door hold it in the front left corner. Takes any 1S pack up to 60 × 50 × 10 mm. Jack openings 10 mm wide for plug bodies up to about 9.5 mm. Recessed pinholes in the lid over BOOT (SW20) and RESET (SW21), pressed with a paperclip. Lid held by 4 M3 × 16 DIN 965 screws through the board's corner holes; door by 2 M3 × 8 flat head screws |
 
 Parts: `bom/parts-revD.md`.
 

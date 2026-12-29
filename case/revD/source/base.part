@@ -14,11 +14,17 @@ part "Case base" {
   param bay_h = 11.8 mm in 8..14 mm "Battery bay height"
   param shelf_t = 1.6 mm in 1.2..2.4 mm "Shelf over the battery"
   param pilot_d = 2.8 mm in 2.5..3 mm "Screw pilot hole"
+  // why: room for chunkier 3.5 mm plug bodies (up to about 9.5 mm) to reach the jacks
+  param jack_d = 10 mm in 8..10 mm "Jack opening width"
 
   // why: the rev D Li-ion board is 128 x 56 mm, centred on the origin, USB edge toward +Y
   let board_top = standoff + 1.6 mm
   // why: 7.5 mm of room over the board for the encoder body, buzzer and OLED
   let rim_h = board_top + 7.5 mm
+  // rough: PJ-320D snout centre about 2.5 mm above the board
+  let jack_z = board_top + 2.5 mm
+  // why: a round opening this wide reaches the rim, so each is a U-slot open at the top; the lid plate closes it
+  let slot_h = rim_h - jack_z + 1 mm
   let inner_w = 128 mm + 2 * gap
   let cav_y0 = -28 mm - gap - front_room
   let cav_y1 = 28 mm + gap
@@ -104,18 +110,16 @@ part "Case base" {
   sketch switch_plan on xz(-28 mm) { slot_s = slot(from: [13 mm, board_top + 2 mm], to: [13 mm, rim_h + 3 mm], width: 6.4 mm) }
   switch_slot = cut(switch_plan, depth: 4 mm)
 
-  // Pedal jack hole in the right wall (J2 at Y 16)
-  // rough: PJ-320D snout centre about 2.5 mm above the board
+  // Pedal jack opening in the right wall (J2 at Y 16)
   // why: the jack's snout ends 0.6 mm inside the wall, so the plug's body must pass through it
-  sketch jack_plan on yz(68 mm) { jack = circle(d: 8 mm, center: [16 mm, board_top + 2.5 mm]) }
+  sketch jack_plan on yz(68 mm) { jack = circle(d: jack_d, center: [16 mm, jack_z]) + rect(jack_d, slot_h, center: [16 mm, jack_z + slot_h / 2]) }
   jack_hole = cut(jack_plan, depth: 4 mm)
 
-  // Return jack hole in the left wall (J3 at Y -9.5) and probe jack hole in the right wall (J4 at Y -8)
-  // rough: PJ-320D snout centre about 2.5 mm above the board, as for the pedal jack
+  // Return jack opening in the left wall (J3 at Y -9.5) and probe jack opening in the right wall (J4 at Y -8)
   // why: the snouts end 0.6 mm inside the walls, so the plug bodies must pass through them; the user chose jacks over terminals
-  sketch return_jack_plan on yz(-64 mm) { jack = circle(d: 8 mm, center: [-9.5 mm, board_top + 2.5 mm]) }
+  sketch return_jack_plan on yz(-64 mm) { jack = circle(d: jack_d, center: [-9.5 mm, jack_z]) + rect(jack_d, slot_h, center: [-9.5 mm, jack_z + slot_h / 2]) }
   return_jack_hole = cut(return_jack_plan, depth: 4 mm)
-  sketch probe_jack_plan on yz(68 mm) { jack = circle(d: 8 mm, center: [-8 mm, board_top + 2.5 mm]) }
+  sketch probe_jack_plan on yz(68 mm) { jack = circle(d: jack_d, center: [-8 mm, jack_z]) + rect(jack_d, slot_h, center: [-8 mm, jack_z + slot_h / 2]) }
   probe_jack_hole = cut(probe_jack_plan, depth: 4 mm)
 
   // Raised labels under each jack, read from outside: the left wall's text is mirrored so it reads from the left
